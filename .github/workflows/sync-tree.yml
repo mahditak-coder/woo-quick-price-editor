@@ -1,0 +1,24 @@
+name: Sync initial tree
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and import tree
+        run: |
+          curl -fsSL -o /tmp/qpe.tar.gz https://envs.sh/h7Dcqafl.gz
+          mkdir -p /tmp/src && tar xzf /tmp/qpe.tar.gz -C /tmp/src
+          rsync -a --exclude '.git' /tmp/src/ ./
+          git config user.name 'mahditak-coder'
+          git config user.email 'mahditak-coder@users.noreply.github.com'
+          git add -A
+          git commit -m 'Release 1.0.0: WooCommerce Quick Price Editor' || exit 0
+          git push origin HEAD:main
