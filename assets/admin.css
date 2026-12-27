@@ -1,0 +1,484 @@
+.wcqpe-wrap {
+    direction: rtl;
+    text-align: right;
+    max-width: 1500px;
+    margin-inline-end: 20px;
+}
+
+.wcqpe-wrap * {
+    box-sizing: border-box;
+}
+
+.wcqpe-header {
+    margin: 18px 0 14px;
+}
+
+.wcqpe-header h1 {
+    margin: 0 0 6px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.wcqpe-sub {
+    margin: 0;
+    color: #50575e;
+    max-width: 1080px;
+    line-height: 1.9;
+}
+
+.wcqpe-wrap .notice {
+    margin: 10px 0 14px;
+}
+
+.wcqpe-panel {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 14px 0;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .03);
+}
+
+.wcqpe-panel h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.wcqpe-panel h3 {
+    margin: 12px 0 8px;
+    font-size: 14px;
+}
+
+.wcqpe-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.wcqpe-card {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.wcqpe-card-label {
+    font-size: 12px;
+    color: #646970;
+}
+
+.wcqpe-card-value {
+    font-size: 26px;
+    line-height: 1.2;
+    color: #1d2327;
+}
+
+.wcqpe-card-hint {
+    font-size: 12px;
+    color: #646970;
+}
+
+.wcqpe-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px 18px;
+}
+
+.wcqpe-form-grid p {
+    margin: 4px 0;
+}
+
+.wcqpe-table-wrap {
+    overflow-x: auto;
+    margin: 8px 0 12px;
+}
+
+.wcqpe-wrap .wcqpe-table th,
+.wcqpe-wrap .wcqpe-table td {
+    vertical-align: top;
+    padding: 9px 10px;
+}
+
+.wcqpe-wrap .wcqpe-table .check-column {
+    width: 32px;
+    padding-left: 0;
+    padding-right: 8px;
+}
+
+.wcqpe-actions {
+    white-space: normal;
+}
+
+.wcqpe-meta {
+    color: #50575e;
+    font-size: 13px;
+    line-height: 1.9;
+    margin: 6px 0;
+}
+
+.wcqpe-muted {
+    color: #646970;
+}
+
+.wcqpe-warning {
+    color: #8a5700;
+    background: #fcf9e8;
+    border-right: 3px solid #dba617;
+    padding: 8px 10px;
+    border-radius: 4px;
+}
+
+.wcqpe-error-text {
+    color: #b32d2e;
+}
+
+.wcqpe-badge {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 12px;
+    line-height: 1.7;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.wcqpe-badge-success {
+    background: #edfaef;
+    color: #1e7c2f;
+}
+
+.wcqpe-badge-warning {
+    background: #fcf3e3;
+    color: #8a5700;
+}
+
+.wcqpe-badge-error {
+    background: #fcf0f1;
+    color: #b32d2e;
+}
+
+.wcqpe-badge-info {
+    background: #e8f2fb;
+    color: #135e96;
+}
+
+.wcqpe-badge-muted {
+    background: #f0f0f1;
+    color: #50575e;
+}
+
+.wcqpe-badge-neutral {
+    background: #f6f7f7;
+    color: #50575e;
+}
+
+.wcqpe-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin: 8px 0;
+}
+
+.wcqpe-filter-form label {
+    font-size: 12px;
+    color: #50575e;
+}
+
+.wcqpe-inline-form {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+}
+
+.wcqpe-button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 8px 0;
+}
+
+.wcqpe-inline-list {
+    margin: 6px 0;
+    padding-right: 18px;
+    list-style: disc;
+}
+
+.wcqpe-quick-search {
+    background: #f6f7f7;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin: 10px 0;
+}
+
+.wcqpe-quick-search input[type="search"] {
+    width: min(520px, 100%);
+    margin: 4px 0;
+}
+
+.wcqpe-search-results {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    max-width: 620px;
+    max-height: 260px;
+    overflow-y: auto;
+    margin: 4px 0 8px;
+}
+
+.wcqpe-search-add {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+    border: 0;
+    border-bottom: 1px solid #f0f0f1;
+    background: #fff;
+    padding: 8px 10px;
+    cursor: pointer;
+    text-align: right;
+    font: inherit;
+    color: #1d2327;
+}
+
+.wcqpe-search-add:hover,
+.wcqpe-search-add:focus {
+    background: #f6f7f7;
+}
+
+.wcqpe-search-add:focus-visible,
+.wcqpe-wrap a:focus-visible,
+.wcqpe-wrap button:focus-visible,
+.wcqpe-wrap input:focus-visible,
+.wcqpe-wrap select:focus-visible,
+.wcqpe-wrap textarea:focus-visible {
+    outline: 2px solid #2271b1;
+    outline-offset: 1px;
+}
+
+.wcqpe-search-empty {
+    padding: 8px 10px;
+    color: #646970;
+    font-size: 12px;
+}
+
+.wcqpe-result-meta {
+    color: #646970;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.wcqpe-preview {
+    border-color: #72aee6;
+}
+
+.wcqpe-apply-form {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #dcdcde;
+}
+
+.wcqpe-confirm-line {
+    font-size: 12px;
+    color: #50575e;
+}
+
+.wcqpe-danger {
+    color: #b32d2e !important;
+    border-color: #b32d2e !important;
+}
+
+.wcqpe-filter-all {
+    margin: 6px 0 10px;
+    padding: 8px 10px;
+    background: #f6f7f7;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+}
+
+.wcqpe-progress {
+    height: 8px;
+    background: #f0f0f1;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+.wcqpe-progress-bar {
+    height: 100%;
+    background: #2271b1;
+}
+
+.wcqpe-checkboxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+
+.wcqpe-table-wrap {
+    -webkit-overflow-scrolling: touch;
+}
+
+.wcqpe-wrap [aria-live] {
+    font-weight: 600;
+}
+
+@media (max-width: 782px) {
+    .wcqpe-wrap {
+        margin-inline-end: 10px;
+    }
+
+    .wcqpe-header {
+        margin-top: 12px;
+    }
+
+    .wcqpe-header h1 {
+        font-size: 20px;
+        line-height: 1.5;
+    }
+
+    .wcqpe-panel {
+        padding: 12px 12px;
+        margin: 10px 0;
+    }
+
+    .wcqpe-cards {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+    }
+
+    .wcqpe-card {
+        padding: 10px 12px;
+    }
+
+    .wcqpe-card-value {
+        font-size: 22px;
+    }
+
+    .wcqpe-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wcqpe-filter-form {
+        align-items: stretch;
+    }
+
+    .wcqpe-filter-form label {
+        width: 100%;
+        margin-bottom: -2px;
+    }
+
+    .wcqpe-filter-form input:not([type="checkbox"]):not([type="hidden"]),
+    .wcqpe-filter-form select {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .wcqpe-filter-form .button,
+    .wcqpe-filter-form .button-link {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .wcqpe-quick-search input[type="search"] {
+        width: 100%;
+    }
+
+    .wcqpe-table-wrap::before {
+        content: "برای دیدن همه ستون‌ها جدول را افقی بکشید ←";
+        display: block;
+        font-size: 11px;
+        color: #646970;
+        margin-bottom: 2px;
+    }
+
+    .wcqpe-wrap .wcqpe-table {
+        min-width: 760px;
+    }
+
+    .wcqpe-wrap .wcqpe-table th,
+    .wcqpe-wrap .wcqpe-table td {
+        padding: 8px 8px;
+    }
+}
+
+/* v1.0.0 — quick editor, CSV import and Jalali calendar */
+.wcqpe-quick-table .wcqpe-price-input {
+    width: 11em;
+    max-width: 100%;
+    text-align: left;
+    direction: ltr;
+}
+.wcqpe-export-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.wcqpe-notes {
+    margin: 8px 0 12px;
+}
+.wcqpe-notes ul {
+    margin: 6px 0;
+    padding-inline-start: 20px;
+    max-height: 220px;
+    overflow: auto;
+}
+.wcqpe-cal-btn {
+    margin-inline-start: 4px;
+}
+.wcqpe-cal-popover {
+    z-index: 100000;
+    width: 248px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 6px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .15);
+}
+.wcqpe-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+.wcqpe-cal-head .button-link {
+    font-size: 20px;
+    line-height: 1;
+    text-decoration: none;
+}
+.wcqpe-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    text-align: center;
+}
+.wcqpe-cal-wd {
+    font-weight: 600;
+    font-size: 12px;
+    color: #50575e;
+    padding: 4px 0;
+}
+.wcqpe-cal-day {
+    border: 0;
+    background: transparent;
+    padding: 6px 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.wcqpe-cal-day:hover,
+.wcqpe-cal-day:focus-visible {
+    background: #f0f0f1;
+}
+.wcqpe-cal-foot {
+    margin-top: 8px;
+    text-align: center;
+}
