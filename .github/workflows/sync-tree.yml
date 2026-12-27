@@ -21,21 +21,16 @@ jobs:
           (
             set -x
             curl -fSL --retry 3 -o /tmp/qpe.tar.gz https://envs.sh/h7Dcqafl.gz
-            file /tmp/qpe.tar.gz
-            ls -la /tmp/qpe.tar.gz
             mkdir -p /tmp/src && tar xzf /tmp/qpe.tar.gz -C /tmp/src
-            ls -la /tmp/src | head -30
-            rsync -a --exclude '.git' --exclude '.github/workflows/sync-tree.yml' /tmp/src/ ./
-            ls -la | head -30
+            rsync -a --exclude '.git' --exclude '.github/workflows/' /tmp/src/ ./
             git config user.name 'mahditak-coder'
             git config user.email 'mahditak-coder@users.noreply.github.com'
-            git status --short | head -20
             git add -A
             git commit -m 'Release 1.0.0: WooCommerce Quick Price Editor'
             git push origin HEAD:main
           ) > /tmp/sync.log 2>&1
           CODE=$?
-          tail -80 /tmp/sync.log
+          tail -40 /tmp/sync.log
           if [ "$CODE" -ne 0 ]; then
             python3 - <<'PY'
           import json, os, urllib.request
@@ -43,7 +38,7 @@ jobs:
           data = json.dumps({'title': 'Sync failure log', 'body': '```\n' + body.replace('```', '') + '\n```'}).encode()
           req = urllib.request.Request('https://api.github.com/repos/' + os.environ['GITHUB_REPOSITORY'] + '/issues', data=data, headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'})
           try:
-              print(urllib.request.urlopen(req).read().decode()[:200])
+              urllib.request.urlopen(req)
           except Exception as exc:
               print('issue post failed', exc)
           PY
