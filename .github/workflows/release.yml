@@ -83,5 +83,5 @@ jobs:
           CHECKSUM="${ZIP}.sha256"
           gh release create "v${VERSION}" "$ZIP" "$CHECKSUM" \
             --target "$GITHUB_SHA" \
-            --title "WooCommerce Quick Price Editor ${VERSION}" \
+            --title "Quick Price Editor for WooCommerce ${VERSION}" \
             --generate-notes
