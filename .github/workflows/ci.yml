@@ -61,6 +61,9 @@ jobs:
     name: WordPress integration and stateful tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
     services:
       mysql:
         image: mysql:8.0
@@ -111,7 +114,9 @@ jobs:
           WCQPE_TEST_DB_USER: root
           WCQPE_TEST_DB_PASSWORD: root
           WCQPE_TEST_DB_HOST: 127.0.0.1:3306
-        run: composer test:integration
+        run: |
+          set -o pipefail
+          composer test:integration 2>&1 | tee /tmp/test-failure.log
       - name: PHPUnit stateful (uninstall)
         env:
           WCQPE_TEST_WP_CORE_DIR: ${{ github.workspace }}/wp
@@ -119,4 +124,24 @@ jobs:
           WCQPE_TEST_DB_USER: root
           WCQPE_TEST_DB_PASSWORD: root
           WCQPE_TEST_DB_HOST: 127.0.0.1:3306
-        run: composer test:stateful
+        run: |
+          set -o pipefail
+          composer test:stateful 2>&1 | tee -a /tmp/test-failure.log
+      - name: Report test failure details
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          try:
+              body = open('/tmp/test-failure.log', encoding='utf-8', errors='replace').read()[-9000:]
+          except OSError:
+              body = 'no log file'
+          data = json.dumps({'title': 'CI integration failure log', 'body': '```\n' + body.replace('```', '') + '\n```'}).encode()
+          req = urllib.request.Request('https://api.github.com/repos/' + os.environ['GITHUB_REPOSITORY'] + '/issues', data=data, headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'})
+          try:
+              urllib.request.urlopen(req)
+          except Exception as exc:
+              print('issue post failed', exc)
+          PY
