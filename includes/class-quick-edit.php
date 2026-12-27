@@ -36,6 +36,8 @@ final class Quick_Edit
             'type' => $variationId > 0 ? 'variation' : $product->get_type(),
             'regular_price' => $snapshot['regular_price'],
             'sale_price' => $snapshot['sale_price'],
+            'sale_from' => $snapshot['sale_from'],
+            'sale_to' => $snapshot['sale_to'],
         ];
     }
 
@@ -54,6 +56,7 @@ final class Quick_Edit
     {
         $result = ['saved' => 0, 'fields' => 0, 'unchanged' => 0, 'conflicts' => 0, 'failed' => 0, 'messages' => []];
         $decimals = Products::priceDecimals();
+        $cap = user_can($userId, Admin::CAP_RESTORE) ? null : ((float) get_option(Install::OPTION_MAX_PERCENT, '0') ?: null);
         $seen = [];
         foreach (array_slice($rows, 0, 500) as $row) {
             if (!is_array($row)) {
@@ -80,24 +83,28 @@ final class Quick_Edit
             $current = Products::snapshot($product, $decimals);
             $regularRaw = trim((string) ($row['regular_price'] ?? ''));
             $saleRaw = trim((string) ($row['sale_price'] ?? ''));
-            $originalRegular = Pricing::normalizePrice(Products::cleanNumberInput((string) ($row['original_regular'] ?? '')), $decimals);
-            $originalSale = Pricing::normalizePrice(Products::cleanNumberInput((string) ($row['original_sale'] ?? '')), $decimals);
-            if ($originalRegular === '') {
-                $originalRegular = $current['regular_price'];
-            }
-            if (!array_key_exists('original_sale', $row) || $originalSale === '') {
-                $originalSale = $current['sale_price'];
-            }
+            $originalRegular = array_key_exists('original_regular', $row)
+                ? Pricing::normalizePrice(Products::cleanNumberInput((string) ($row['original_regular'] ?? '')), $decimals)
+                : $current['regular_price'];
+            $originalSale = array_key_exists('original_sale', $row)
+                ? Pricing::normalizePrice(Products::cleanNumberInput((string) ($row['original_sale'] ?? '')), $decimals)
+                : $current['sale_price'];
 
-            $newRegular = Pricing::normalizePrice(Products::cleanNumberInput($regularRaw), $decimals);
+            $newRegular = $regularRaw === '' ? '' : Pricing::normalizePrice(Products::cleanNumberInput($regularRaw), $decimals);
             $newSale = $saleRaw === '' ? '' : Pricing::normalizePrice(Products::cleanNumberInput($saleRaw), $decimals);
 
             $error = '';
-            if ($regularRaw === '' || $newRegular === '' || $newRegular === false) {
+            if ($regularRaw === '') {
+                if ($originalRegular !== '') {
+                    $error = __('قیمت عادی باید عدد معتبر و نامنفی باشد.', 'woo-quick-price-editor');
+                }
+            } elseif ($newRegular === '' || $newRegular === false) {
                 $error = __('قیمت عادی باید عدد معتبر و نامنفی باشد.', 'woo-quick-price-editor');
-            } elseif ($newSale === false) {
+            } elseif ($saleRaw !== '' && ($newSale === '' || $newSale === false)) {
                 $error = __('قیمت فروش باید عدد معتبر و نامنفی باشد یا خالی بماند.', 'woo-quick-price-editor');
-            } elseif ($newSale !== '' && (float) $newSale >= (float) $newRegular) {
+            } elseif ($newSale !== '' && $newRegular === '') {
+                $error = __('برای ثبت قیمت فروش، قیمت عادی باید ثبت شده باشد.', 'woo-quick-price-editor');
+            } elseif ($newSale !== '' && $newRegular !== '' && (float) $newSale >= (float) $newRegular) {
                 $error = __('قیمت فروش باید کمتر از قیمت عادی باشد.', 'woo-quick-price-editor');
             }
             if ($error !== '') {
@@ -116,6 +123,19 @@ final class Quick_Edit
             if ($changes === []) {
                 $result['unchanged']++;
                 continue;
+            }
+            if ($cap !== null && $cap > 0) {
+                foreach ($changes as $field => $value) {
+                    if (Pricing::exceedsDecreaseCap($current[$field], $value, $cap, $decimals)) {
+                        $error = Admin::capMessage($cap);
+                        break;
+                    }
+                }
+                if ($error !== '') {
+                    $result['failed']++;
+                    $result['messages'][] = sprintf(/* translators: 1: product label, 2: error. */ __('%1$s: %2$s', 'woo-quick-price-editor'), $label, $error);
+                    continue;
+                }
             }
             $conflict = null;
             if (!Pricing::sameValue($current['regular_price'], $originalRegular, $decimals)
@@ -147,8 +167,9 @@ final class Quick_Edit
                 continue;
             }
 
+            $historyFailed = false;
             foreach ($applied as $field => $value) {
-                History::log([
+                $historyId = History::log([
                     'product_id' => $productId,
                     'variation_id' => $variationId,
                     'field' => $field,
@@ -158,7 +179,24 @@ final class Quick_Edit
                     'actor_id' => $userId,
                     'source' => 'quick',
                 ]);
+                if ($historyId <= 0) {
+                    $historyFailed = true;
+                    break;
+                }
                 $result['fields']++;
+            }
+            if ($historyFailed) {
+                // Roll back the price so no change stays without a history row.
+                try {
+                    $product->set_regular_price($current['regular_price']);
+                    $product->set_sale_price($current['sale_price']);
+                    $product->save();
+                } catch (\Throwable $exception) {
+                    // Ignore rollback failure; the failure is reported below.
+                }
+                $result['failed']++;
+                $result['messages'][] = sprintf(/* translators: %s: product label. */ __('%s: ثبت تاریخچه ناموفق بود؛ تغییر قیمت برگردانده شد.', 'woo-quick-price-editor'), $label);
+                continue;
             }
             $result['saved']++;
         }

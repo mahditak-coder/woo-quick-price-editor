@@ -1,4 +1,4 @@
-# User Guide — WooCommerce Quick Price Editor
+# User Guide — Quick Price Editor for WooCommerce
 
 ## Menu
 

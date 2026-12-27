@@ -1,4 +1,4 @@
-# WooCommerce Quick Price Editor
+# Quick Price Editor for WooCommerce
 
 Fast, safe price editing for WooCommerce: inline quick editor, bulk pricing with full filters and rounding, CSV import/export, complete price history and conflict-aware restore. Persian (Jalali) dates, Persian digits and RTL admin UI.
 

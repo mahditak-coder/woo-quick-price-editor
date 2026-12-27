@@ -1,20 +1,20 @@
-=== WooCommerce Quick Price Editor ===
+=== Quick Price Editor for WooCommerce ===
 Contributors: mahditak-coder
 Tags: woocommerce, price editor, bulk edit, bulk price, csv import, price history
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 8.5
-WC tested up to: 11.3
+WC tested up to: 11.4
 
 Fast single and bulk price editing for WooCommerce: inline quick editor, complete product filters, price rounding, CSV import/export, safe previews, full price history and conflict-aware restore.
 
 == Description ==
 
-WooCommerce Quick Price Editor is an independent price-editing tool for WooCommerce. It is built for one job: changing product prices quickly and safely, with Persian (Jalali) dates, Persian digits and a right-to-left admin interface. WooCommerce stays the single source of truth for products and prices. The plugin makes no external HTTP requests and stores no credentials.
+Quick Price Editor for WooCommerce is an independent price-editing tool for WooCommerce. It is built for one job: changing product prices quickly and safely, with Persian (Jalali) dates, Persian digits and a right-to-left admin interface. WooCommerce stays the single source of truth for products and prices. The plugin makes no external HTTP requests and stores no credentials.
 
 Key features:
 
@@ -60,15 +60,7 @@ The plugin performs no order reads or writes at all. It declares WooCommerce cus
 
 By default (keep data), uninstalling removes only this plugin's capability additions. If an Administrator explicitly enables "delete data on uninstall", uninstall also drops this plugin's own `wcqpe_*` tables, options/transients, `_wcqpe_*` post meta, `wcqpe_*` scheduled hooks and Action Scheduler group `wcqpe`.
 
-== Screenshots ==
-
-1. Dashboard with price counters, recent operations and quick links.
-2. Quick price editor with inline regular and sale price inputs.
-3. Bulk pricing with full filters, rounding and preview table.
-4. CSV import with preview and validation notes.
-5. Price history with filters, Jalali date picker and safe restore preview.
-
-== Changelog ==
+= Changelog ==
 
 = 1.0.0 =
 * First release as `woo-quick-price-editor`.
@@ -76,7 +68,7 @@ By default (keep data), uninstalling removes only this plugin's capability addit
 * Bulk pricing with complete filters (type, category, tag, brand, attribute, stock, price range), price rounding options, category/filter select-all and background operations.
 * CSV import with template, current-price export, preview, token confirmation and conflict-aware background apply; CSV export for history, operations and items.
 * Complete price history with Jalali/Gregorian date filters and visual Jalali calendar picker, safe CSV export and conflict-aware restore up to 2,000 rows; one-click restore from operation reports.
-* Reports, settings (data policy, percent-decrease cap, retention), dedicated capabilities, nonces, isolated uninstall, PHPCS ruleset, POT builder, deterministic release ZIP and CI.
+* Reports, settings (data policy, price-decrease cap, retention), dedicated capabilities, nonces, isolated uninstall and a deterministic release ZIP.
 
 == Upgrade Notice ==
 

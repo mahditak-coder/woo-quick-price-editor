@@ -218,7 +218,7 @@ final class Products
                 continue;
             }
             $value = (string) wp_unslash((string) $source['filter_' . $key]);
-            $map = ['s' => 'search', 'type' => 'type', 'cat' => 'cat', 'tag' => 'tag', 'brand' => 'brand', 'attr' => 'attr', 'stock' => 'stock', 'min_price' => 'min_price', 'max_price' => 'max_price'];
+            $map = ['search' => 'search', 's' => 'search', 'type' => 'type', 'cat' => 'cat', 'tag' => 'tag', 'brand' => 'brand', 'attr' => 'attr', 'stock' => 'stock', 'min_price' => 'min_price', 'max_price' => 'max_price'];
             if (isset($map[$key])) {
                 $out[$map[$key]] = $value;
             }
@@ -256,7 +256,23 @@ final class Products
             '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
             '٫' => '.', '،' => '',
         ]);
-        $value = str_replace([',', '٬', ' ', "\xc2\xa0"], '', $value);
+        $value = str_replace(['٬', ' ', "\xc2\xa0"], '', $value);
+        $decimalSep = function_exists('wc_get_price_decimal_separator') ? (string) wc_get_price_decimal_separator() : '.';
+        $thousandSep = function_exists('wc_get_price_thousand_separator') ? (string) wc_get_price_thousand_separator() : ',';
+        if ($decimalSep === ',') {
+            $value = str_replace('.', '', $value);
+            $value = str_replace(',', '.', $value);
+        } else {
+            // A single comma with one or two trailing digits (12,50) is a decimal separator.
+            if (preg_match('/^\d+,\d{1,2}$/', $value)) {
+                $value = str_replace(',', '.', $value);
+            } else {
+                $value = str_replace(',', '', $value);
+            }
+            if ($thousandSep !== '' && $thousandSep !== ',' && $thousandSep !== '.') {
+                $value = str_replace($thousandSep, '', $value);
+            }
+        }
         return trim($value);
     }
 
@@ -277,19 +293,27 @@ final class Products
             'no_found_rows' => $noFoundRows,
         ];
         if ($f['search'] !== '') {
-            $postIn = null;
-            if (preg_match('/^\d+$/', $f['search'])) {
-                $postIn = [(int) $f['search']];
-            } else {
-                $skuId = function_exists('wc_get_product_id_by_sku') ? (int) wc_get_product_id_by_sku($f['search']) : 0;
-                if ($skuId > 0) {
-                    $postIn = [$skuId];
+            $postIn = [];
+            $skuId = function_exists('wc_get_product_id_by_sku') ? (int) wc_get_product_id_by_sku($f['search']) : 0;
+            if ($skuId > 0) {
+                $skuProduct = function_exists('wc_get_product') ? wc_get_product($skuId) : null;
+                if ($skuProduct instanceof \WC_Product && $skuProduct->is_type('variation')) {
+                    $skuParent = (int) $skuProduct->get_parent_id();
+                    if ($skuParent > 0) {
+                        $postIn[] = $skuParent;
+                    }
                 } else {
-                    $args['s'] = $f['search'];
+                    $postIn[] = $skuId;
                 }
             }
-            if ($postIn !== null) {
+            if (preg_match('/^\d+$/', $f['search'])) {
+                $postIn[] = (int) $f['search'];
+            }
+            $postIn = array_values(array_unique(array_filter($postIn)));
+            if ($postIn !== []) {
                 $args['post__in'] = $postIn;
+            } else {
+                $args['s'] = $f['search'];
             }
         }
         $taxQuery = [];
@@ -443,7 +467,12 @@ final class Products
         if (function_exists('wc_get_product_id_by_sku')) {
             $bySku = (int) wc_get_product_id_by_sku($term);
             if ($bySku > 0) {
-                $ids[] = $bySku;
+                $skuProduct = function_exists('wc_get_product') ? wc_get_product($bySku) : null;
+                if ($skuProduct instanceof \WC_Product && $skuProduct->is_type('variation')) {
+                    $ids[] = (int) $skuProduct->get_parent_id();
+                } else {
+                    $ids[] = $bySku;
+                }
             }
         }
         $query = new \WP_Query([

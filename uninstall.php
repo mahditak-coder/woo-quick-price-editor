@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall entry point for WooCommerce Quick Price Editor.
+ * Uninstall entry point for Quick Price Editor for WooCommerce.
  *
  * Never loads or touches other plugins or their data.
  *

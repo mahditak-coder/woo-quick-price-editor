@@ -45,7 +45,7 @@ final class Admin_Bulk
             ));
             Admin::redirect('wcqpe-bulk');
         }
-        $plan = Operations::buildBulkPlan($ids, $ruleInput);
+        $plan = Operations::buildBulkPlan($ids, $ruleInput, Admin::decreaseCap());
         if (empty($plan['ok'])) {
             Admin::flash('error', (string) ($plan['error'] ?? __('ساخت پیش‌نمایش ناموفق بود.', 'woo-quick-price-editor')));
             Admin::redirect('wcqpe-bulk');
@@ -240,7 +240,36 @@ final class Admin_Bulk
                 $failed++;
             }
         }
+        $totalItems = count($items);
+        $minAfter = null;
+        $maxAfter = null;
+        foreach ($items as $item) {
+            if (!is_array($item) || ($item['item_status'] ?? '') !== 'pending') {
+                continue;
+            }
+            $after = is_array($item['after'] ?? null) ? $item['after'] : [];
+            $value = (string) ($item['field'] ?? $field);
+            $newValue = $after[$value] ?? '';
+            if ($newValue === '' || !is_numeric($newValue)) {
+                continue;
+            }
+            $number = (float) $newValue;
+            $minAfter = $minAfter === null ? $number : min($minAfter, $number);
+            $maxAfter = $maxAfter === null ? $number : max($maxAfter, $number);
+        }
+        $perPage = 200;
+        $previewPage = isset($_GET['ppage']) ? max(1, (int) $_GET['ppage']) : 1;
+        $previewPages = max(1, (int) ceil($totalItems / $perPage));
+        $previewPage = min($previewPage, $previewPages);
+        $offset = ($previewPage - 1) * $perPage;
+        $pageItems = array_slice($items, $offset, $perPage);
         echo '<section class="wcqpe-panel wcqpe-preview" id="wcqpe-bulk-preview"><h2>' . esc_html__('پیش‌نمایش کامل عملیات', 'woo-quick-price-editor') . '</h2>';
+        echo '<p class="wcqpe-preview-total"><strong>' . esc_html(Admin::faDigits(sprintf(
+            /* translators: 1: total item count, 2: pending count. */
+            __('مجموع اقلام پیش‌نمایش: %1$d قلم · قابل اعمال: %2$d قلم', 'woo-quick-price-editor'),
+            $totalItems,
+            $pending
+        ))) . '</strong></p>';
         echo '<p class="wcqpe-meta">' . esc_html(sprintf(
             /* translators: 1: rule summary, 2: pending count, 3: skipped count, 4: conflict count, 5: failed count. */
             __('قاعده: %1$s · در انتظار اعمال: %2$d · ردشده: %3$d · تعارض: %4$d · ناموفق: %5$d', 'woo-quick-price-editor'),
@@ -250,6 +279,14 @@ final class Admin_Bulk
             $conflict,
             $failed
         )) . '</p>';
+        if ($minAfter !== null && $maxAfter !== null) {
+            echo '<p class="wcqpe-meta">' . esc_html(sprintf(
+                /* translators: 1: minimum new price, 2: maximum new price. */
+                __('کمینه قیمت جدید: %1$s · بیشینه قیمت جدید: %2$s', 'woo-quick-price-editor'),
+                Admin::money((string) $minAfter),
+                Admin::money((string) $maxAfter)
+            )) . '</p>';
+        }
         $selectedSkipped = is_array($plan['skipped'] ?? null) ? $plan['skipped'] : [];
         if ($selectedSkipped !== []) {
             $reasons = [];
@@ -271,7 +308,7 @@ final class Admin_Bulk
         echo '<div class="wcqpe-table-wrap"><table class="widefat striped wcqpe-table"><thead><tr>';
         echo '<th>' . esc_html__('محصول / تنوع', 'woo-quick-price-editor') . '</th><th>' . esc_html__('فیلد', 'woo-quick-price-editor') . '</th><th>' . esc_html__('قبل', 'woo-quick-price-editor') . '</th><th>' . esc_html__('بعد', 'woo-quick-price-editor') . '</th><th>' . esc_html__('وضعیت', 'woo-quick-price-editor') . '</th><th>' . esc_html__('پیام', 'woo-quick-price-editor') . '</th>';
         echo '</tr></thead><tbody>';
-        foreach (array_slice($items, 0, 1000) as $item) {
+        foreach ($pageItems as $item) {
             if (!is_array($item)) {
                 continue;
             }
@@ -292,15 +329,25 @@ final class Admin_Bulk
             echo '</tr>';
         }
         echo '</tbody></table></div>';
+        if ($previewPages > 1) {
+            echo '<p class="wcqpe-muted">' . esc_html(Admin::faDigits(sprintf(
+                /* translators: 1: first row on page, 2: last row on page, 3: total rows. */
+                __('نمایش %1$d تا %2$d از %3$d مورد؛ برای دیدن بقیه صفحه‌ها را ورق بزنید (همه موارد در پیش‌نمایش و عملیات لحاظ می‌شوند).', 'woo-quick-price-editor'),
+                $offset + 1,
+                min($offset + $perPage, $totalItems),
+                $totalItems
+            ))) . '</p>';
+            Admin::renderPagination($previewPage, $previewPages, $totalItems, [
+                'page' => 'wcqpe-bulk',
+                'preview' => '1',
+            ], 'ppage');
+        }
         if ($pending > 0) {
             echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="wcqpe-apply-form">';
             echo '<input type="hidden" name="action" value="wcqpe_apply_bulk">';
             echo '<input type="hidden" name="preview_token" value="' . esc_attr((string) $preview['token']) . '">';
             Admin::nonceField('wcqpe_apply_bulk');
             echo '<p><button class="button button-primary" type="submit" data-confirm="' . esc_attr__('عملیات گروهی قیمت‌گذاری با همین پیش‌نمایش در پس‌زمینه اجرا شود؟', 'woo-quick-price-editor') . '">' . esc_html__('تأیید و اجرای عملیات گروهی', 'woo-quick-price-editor') . '</button></p>';
-            if (count($items) > 1000) {
-                echo '<p class="wcqpe-muted">' . esc_html__('در این جدول ۱٬۰۰۰ مورد اول نمایش داده شد؛ همه موارد در گزارش عملیات دیده می‌شوند.', 'woo-quick-price-editor') . '</p>';
-            }
             echo '<p class="wcqpe-muted">' . esc_html__('پیش‌نمایش تا ۱۵ دقیقه معتبر است. اگر قیمت محصولی تا زمان اجرا تغییر کند، آن مورد به‌عنوان تعارض ثبت و بدون بازنویسی رد می‌شود.', 'woo-quick-price-editor') . '</p>';
             echo '</form>';
         } else {

@@ -435,7 +435,7 @@ final class Admin_History
             echo '<input type="hidden" name="preview_token" value="' . esc_attr((string) $stored['token']) . '">';
             Admin::nonceField('wcqpe_restore_apply');
             echo '<p><button class="button button-primary" type="submit" data-confirm="' . esc_attr__('عملیات بازگردانی با همین پیش‌نمایش در پس‌زمینه اجرا شود؟', 'woo-quick-price-editor') . '">' . esc_html__('تأیید و اجرای بازگردانی امن', 'woo-quick-price-editor') . '</button></p>';
-            echo '<p class="wcqpe-muted">' . esc_html__('پیش‌نمایش تا ۵ دقیقه معتبر است. پیش از اعمال هر مورد، قیمت فعلی دوباره با مقدار ثبت‌شده تاریخچه مقایسه می‌شود؛ در صورت تغییر جدید، مورد به‌عنوان تعارض ثبت و بدون بازنویسی رد می‌شود.', 'woo-quick-price-editor') . '</p>';
+            echo '<p class="wcqpe-muted">' . esc_html__('پیش‌نمایش تا ۱۵ دقیقه معتبر است. پیش از اعمال هر مورد، قیمت فعلی دوباره با مقدار ثبت‌شده تاریخچه مقایسه می‌شود؛ در صورت تغییر جدید، مورد به‌عنوان تعارض ثبت و بدون بازنویسی رد می‌شود.', 'woo-quick-price-editor') . '</p>';
             echo '</form>';
         } else {
             echo '<p class="wcqpe-warning">' . esc_html__('مورد قابل اعمالی وجود ندارد؛ ردیف‌ها یا وضعیت قیمت‌ها را بررسی و پیش‌نمایش جدید بگیرید.', 'woo-quick-price-editor') . '</p>';
@@ -454,7 +454,7 @@ final class Admin_History
         header('Content-Disposition: attachment; filename="' . str_replace('"', '', $filename) . '"');
         header('X-Content-Type-Options: nosniff');
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV body is escaped by Csv::safeCell and sent as a file attachment.
-        echo $csv;
+        echo "\xEF\xBB\xBF" . $csv;
         exit;
     }
 }

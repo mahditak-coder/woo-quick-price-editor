@@ -18,6 +18,25 @@
             event.preventDefault();
             return;
         }
+        // Quick editor: send only rows whose inputs differ from the loaded values.
+        // This also keeps the request below PHP max_input_vars for many variations.
+        if (form.hasAttribute('data-wcqpe-quick-form')) {
+            form.querySelectorAll('tbody tr').forEach(function (row) {
+                var priceInputs = row.querySelectorAll('input[data-wcqpe-orig]');
+                if (!priceInputs.length) {
+                    return;
+                }
+                var changed = false;
+                priceInputs.forEach(function (input) {
+                    if (input.value.trim() !== (input.getAttribute('data-wcqpe-orig') || '').trim()) {
+                        changed = true;
+                    }
+                });
+                row.querySelectorAll('input, select, textarea').forEach(function (field) {
+                    field.disabled = !changed;
+                });
+            });
+        }
         form.dataset.wcqpeSubmitting = '1';
     });
 

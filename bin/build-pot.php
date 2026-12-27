@@ -133,11 +133,11 @@ if (!$entries) {
 }
 
 $lines = [
-    '# Copyright (C) 2026 AI Product Company',
-    '# This file is distributed under the same license as the WooCommerce Quick Price Editor plugin (GPL-2.0-or-later).',
+    '# Copyright (C) 2026 Mahdi Tak',
+    '# This file is distributed under the same license as the Quick Price Editor for WooCommerce plugin (GPL-2.0-or-later).',
     'msgid ""',
     'msgstr ""',
-    '"Project-Id-Version: WooCommerce Quick Price Editor ' . $version . '\\n"',
+    '"Project-Id-Version: Quick Price Editor for WooCommerce ' . $version . '\\n"',
     '"Report-Msgid-Bugs-To: https://github.com/mahditak-coder/woo-quick-price-editor/issues\\n"',
     '"POT-Creation-Date: 2026-12-25 00:00+0000\\n"',
     '"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\\n"',

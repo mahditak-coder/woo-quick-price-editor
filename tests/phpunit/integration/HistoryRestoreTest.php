@@ -180,7 +180,7 @@ final class HistoryRestoreTest extends IntegrationTestCase
         $this->assertSame('pending', $duplicate['items'][0]['item_status']);
         $this->assertNotEmpty($duplicate['notes'], 'second history row for the same target must be rejected as duplicate');
 
-        // Invalid previous value (empty old sale price) is skipped, never applied.
+        // Empty old sale price is a valid restore target: it removes the sale price.
         $hEmptySale = History::log([
             'product_id' => $product,
             'field' => 'sale_price',
@@ -190,8 +190,9 @@ final class HistoryRestoreTest extends IntegrationTestCase
         ]);
         $emptySale = Operations::buildRestorePlan([$hEmptySale]);
         $this->assertTrue($emptySale['ok']);
-        $this->assertSame('skipped', $emptySale['items'][0]['item_status']);
-        $this->assertNull($emptySale['items'][0]['after']);
+        $this->assertSame('pending', $emptySale['items'][0]['item_status']);
+        $this->assertSame('', $emptySale['items'][0]['after']['sale_price']);
+        $this->assertSame('60000.00', $emptySale['items'][0]['before']['sale_price']);
 
         // Invalid previous sale price not below the current regular price is skipped.
         $wcProduct = wc_get_product($product);

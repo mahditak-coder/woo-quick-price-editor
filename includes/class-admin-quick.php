@@ -107,7 +107,7 @@ final class Admin_Quick
             __('%d محصول مطابق فیلتر پیدا شد.', 'woo-quick-price-editor'),
             (int) $list['total']
         ))) . '</p>';
-        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" data-wcqpe-quick-form>';
         echo '<input type="hidden" name="action" value="wcqpe_quick_save">';
         Admin::nonceField('wcqpe_quick_save');
         echo '<input type="hidden" name="focus_product" value="0">';
@@ -165,12 +165,30 @@ final class Admin_Quick
         $productId = (int) ($row['product_id'] ?? 0);
         $variationId = (int) ($row['variation_id'] ?? 0);
         $index = $productId . '_' . $variationId;
+        $regularValue = (string) ($row['regular_price'] ?? '');
+        $saleValue = (string) ($row['sale_price'] ?? '');
         echo '<td dir="ltr"><input type="hidden" name="rows[' . esc_attr($index) . '][product_id]" value="' . esc_attr((string) $productId) . '">';
         echo '<input type="hidden" name="rows[' . esc_attr($index) . '][variation_id]" value="' . esc_attr((string) $variationId) . '">';
-        echo '<input type="hidden" name="rows[' . esc_attr($index) . '][original_regular]" value="' . esc_attr((string) ($row['regular_price'] ?? '')) . '">';
-        echo '<input type="text" inputmode="decimal" class="wcqpe-price-input" name="rows[' . esc_attr($index) . '][regular_price]" value="' . esc_attr((string) ($row['regular_price'] ?? '')) . '" aria-label="' . esc_attr__('قیمت عادی', 'woo-quick-price-editor') . '"></td>';
-        echo '<td dir="ltr"><input type="hidden" name="rows[' . esc_attr($index) . '][original_sale]" value="' . esc_attr((string) ($row['sale_price'] ?? '')) . '">';
-        echo '<input type="text" inputmode="decimal" class="wcqpe-price-input" name="rows[' . esc_attr($index) . '][sale_price]" value="' . esc_attr((string) ($row['sale_price'] ?? '')) . '" placeholder="' . esc_attr__('بدون فروش ویژه', 'woo-quick-price-editor') . '" aria-label="' . esc_attr__('قیمت فروش', 'woo-quick-price-editor') . '"></td>';
+        echo '<input type="hidden" name="rows[' . esc_attr($index) . '][original_regular]" value="' . esc_attr($regularValue) . '">';
+        echo '<input type="text" inputmode="decimal" class="wcqpe-price-input" name="rows[' . esc_attr($index) . '][regular_price]" value="' . esc_attr($regularValue) . '" data-wcqpe-orig="' . esc_attr($regularValue) . '" aria-label="' . esc_attr__('قیمت عادی', 'woo-quick-price-editor') . '"></td>';
+        echo '<td dir="ltr"><input type="hidden" name="rows[' . esc_attr($index) . '][original_sale]" value="' . esc_attr($saleValue) . '">';
+        echo '<input type="text" inputmode="decimal" class="wcqpe-price-input" name="rows[' . esc_attr($index) . '][sale_price]" value="' . esc_attr($saleValue) . '" data-wcqpe-orig="' . esc_attr($saleValue) . '" placeholder="' . esc_attr__('بدون فروش ویژه', 'woo-quick-price-editor') . '" aria-label="' . esc_attr__('قیمت فروش', 'woo-quick-price-editor') . '">';
+        $saleFrom = (string) ($row['sale_from'] ?? '');
+        $saleTo = (string) ($row['sale_to'] ?? '');
+        if ($saleFrom !== '' || $saleTo !== '') {
+            $expired = $saleTo !== '' && strtotime($saleTo . ' UTC') !== false && strtotime($saleTo . ' UTC') < time();
+            $schedule = sprintf(
+                /* translators: 1: sale start (UTC), 2: sale end (UTC). */
+                __('تخفیف زمان‌بندی‌شده: از %1$s تا %2$s (UTC)', 'woo-quick-price-editor'),
+                $saleFrom !== '' ? $saleFrom : '—',
+                $saleTo !== '' ? $saleTo : '—'
+            );
+            if ($expired) {
+                $schedule .= ' — ' . __('این بازه منقضی شده و قیمت فروش اکنون در فروشگاه اعمال نمی‌شود.', 'woo-quick-price-editor');
+            }
+            echo '<br><small class="wcqpe-sale-schedule' . ($expired ? ' wcqpe-warning' : '') . '" dir="auto">' . esc_html($schedule) . '</small>';
+        }
+        echo '</td>';
     }
 
     /**
@@ -212,7 +230,7 @@ final class Admin_Quick
             echo '<p class="wcqpe-warning">' . esc_html__('محصول یا تنوعی با این شناسه پیدا نشد.', 'woo-quick-price-editor') . '</p></section>';
             return;
         }
-        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" data-wcqpe-quick-form>';
         echo '<input type="hidden" name="action" value="wcqpe_quick_save">';
         Admin::nonceField('wcqpe_quick_save');
         echo '<input type="hidden" name="focus_product" value="' . esc_attr((string) $productId) . '">';

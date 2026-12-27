@@ -82,7 +82,7 @@ final class PricingTest extends TestCase
         $this->assertFalse($noop['changed']);
     }
 
-    public function testComputeFixedModesAndClamping(): void
+    public function testComputeFixedModesAndRejectsZeroResult(): void
     {
         $inc = Pricing::compute('20000', ['field' => 'regular_price', 'mode' => 'fixed_increase', 'amount' => 5000], 2);
         $this->assertSame('25000.00', $inc['value']);
@@ -91,11 +91,42 @@ final class PricingTest extends TestCase
         $dec = Pricing::compute('20000', ['field' => 'regular_price', 'mode' => 'fixed_decrease', 'amount' => 5000], 2);
         $this->assertSame('15000.00', $dec['value']);
 
-        $clamp = Pricing::compute('2000', ['field' => 'regular_price', 'mode' => 'fixed_decrease', 'amount' => 9000], 2);
-        $this->assertTrue($clamp['ok']);
-        $this->assertSame('0.00', $clamp['value']);
-        $this->assertTrue($clamp['clamped']);
-        $this->assertTrue($clamp['changed']);
+        $zero = Pricing::compute('2000', ['field' => 'regular_price', 'mode' => 'fixed_decrease', 'amount' => 9000], 2);
+        $this->assertFalse($zero['ok']);
+        $this->assertNotSame('', (string) ($zero['error'] ?? ''));
+    }
+
+    public function testComputeRejectsDangerousDecreaseAndRounding(): void
+    {
+        $over = Pricing::normalizeRule(['field' => 'regular_price', 'mode' => 'percent_decrease', 'amount' => 100]);
+        $this->assertFalse($over['ok']);
+        $over150 = Pricing::normalizeRule(['field' => 'regular_price', 'mode' => 'percent_decrease', 'amount' => 150]);
+        $this->assertFalse($over150['ok']);
+        $equal = Pricing::compute('120000', ['field' => 'regular_price', 'mode' => 'percent_decrease', 'amount' => 100], 2);
+        $this->assertFalse($equal['ok']);
+
+        // Rounding that pushes a decreased price back to (or above) the original is rejected.
+        $reverse = Pricing::compute('10000', ['field' => 'regular_price', 'mode' => 'percent_decrease', 'amount' => 10, 'rounding' => 'nearest_100000'], 2);
+        $this->assertFalse($reverse['ok']);
+
+        // Rounding that removes an increase is rejected.
+        $flat = Pricing::compute('1000', ['field' => 'regular_price', 'mode' => 'fixed_increase', 'amount' => 1, 'rounding' => 'nearest_1000'], 2);
+        $this->assertFalse($flat['ok']);
+
+        // Negative fixed decrease is rejected instead of clamping to zero.
+        $negative = Pricing::compute('120000', ['field' => 'regular_price', 'mode' => 'fixed_decrease', 'amount' => 500000], 2);
+        $this->assertFalse($negative['ok']);
+
+        // Regular price below the current sale price is rejected.
+        $snapshot = ['regular_price' => '100000', 'sale_price' => '80000', 'sale_from' => '', 'sale_to' => ''];
+        $belowSale = Pricing::computeForSnapshot($snapshot, ['field' => 'regular_price', 'mode' => 'percent_decrease', 'amount' => 50], 2);
+        $this->assertFalse($belowSale['ok']);
+        $okDecrease = Pricing::computeForSnapshot($snapshot, ['field' => 'regular_price', 'mode' => 'percent_decrease', 'amount' => 10], 2);
+        $this->assertTrue($okDecrease['ok']);
+
+        // Effective decrease cap check.
+        $this->assertTrue(Pricing::exceedsDecreaseCap('1000', '400', 50.0, 2));
+        $this->assertFalse(Pricing::exceedsDecreaseCap('1000', '600', 50.0, 2));
     }
 
     public function testComputeSetModeWorksOnEmptyCurrentPrice(): void

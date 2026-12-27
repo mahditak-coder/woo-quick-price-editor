@@ -155,6 +155,7 @@ final class Install
             before_json longtext NULL,
             after_json longtext NULL,
             item_status varchar(20) NOT NULL DEFAULT 'pending',
+            attempts smallint(5) unsigned NOT NULL DEFAULT 0,
             error text NULL,
             restore_of_id bigint(20) unsigned NULL DEFAULT NULL,
             applied_at datetime NULL,

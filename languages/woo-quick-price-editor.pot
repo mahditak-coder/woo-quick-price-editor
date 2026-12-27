@@ -1,8 +1,8 @@
-# Copyright (C) 2026 AI Product Company
-# This file is distributed under the same license as the WooCommerce Quick Price Editor plugin (GPL-2.0-or-later).
+# Copyright (C) 2026 Mahdi Tak
+# This file is distributed under the same license as the Quick Price Editor for WooCommerce plugin (GPL-2.0-or-later).
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Quick Price Editor 1.0.0\n"
+"Project-Id-Version: Quick Price Editor for WooCommerce 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/mahditak-coder/woo-quick-price-editor/issues\n"
 "POT-Creation-Date: 2026-12-25 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -60,14 +60,15 @@ msgid "عملیات قیمت‌گذاری گروهی #%1$d ایجاد شد و د
 msgstr ""
 
 #: includes/class-admin-bulk.php:144
-#: includes/class-admin-reports.php:107
+#: includes/class-admin-reports.php:146
 msgid "دسترسی مجاز نیست."
 msgstr ""
 
 #: includes/class-admin-bulk.php:184
 #: includes/class-admin-dashboard.php:86
-#: includes/class-history.php:259
-#: includes/class-operations.php:1145
+#: includes/class-admin.php:31
+#: includes/class-history.php:262
+#: includes/class-operations.php:1473
 msgid "قیمت‌گذاری گروهی"
 msgstr ""
 
@@ -100,100 +101,108 @@ msgstr ""
 msgid "ساخت پیش‌نمایش (بدون تغییر قیمت)"
 msgstr ""
 
-#: includes/class-admin-bulk.php:243
+#: includes/class-admin-bulk.php:266
 msgid "پیش‌نمایش کامل عملیات"
 msgstr ""
 
-#: includes/class-admin-bulk.php:246
+#: includes/class-admin-bulk.php:269
+msgid "مجموع اقلام پیش‌نمایش: %1$d قلم · قابل اعمال: %2$d قلم"
+msgstr ""
+
+#: includes/class-admin-bulk.php:275
 msgid "قاعده: %1$s · در انتظار اعمال: %2$d · ردشده: %3$d · تعارض: %4$d · ناموفق: %5$d"
 msgstr ""
 
-#: includes/class-admin-bulk.php:260
+#: includes/class-admin-bulk.php:285
+msgid "کمینه قیمت جدید: %1$s · بیشینه قیمت جدید: %2$s"
+msgstr ""
+
+#: includes/class-admin-bulk.php:297
 msgid "#%1$d: %2$s"
 msgstr ""
 
-#: includes/class-admin-bulk.php:266
+#: includes/class-admin-bulk.php:303
 msgid "انتخاب‌های ردشده: "
 msgstr ""
 
-#: includes/class-admin-bulk.php:269
+#: includes/class-admin-bulk.php:306
 msgid "موارد متعارض هرگز بازنویسی نمی‌شوند و در عملیات به‌عنوان تعارض ثبت می‌شوند؛ برای بررسی علت، ستون خطا را ببینید."
 msgstr ""
 
-#: includes/class-admin-bulk.php:272
+#: includes/class-admin-bulk.php:309
 #: includes/class-admin-history.php:340
 #: includes/class-admin-history.php:409
 #: includes/class-admin-import.php:244
 #: includes/class-admin-quick.php:132
-#: includes/class-admin-quick.php:220
-#: includes/class-admin-reports.php:257
-#: includes/class-admin-reports.php:557
+#: includes/class-admin-quick.php:238
+#: includes/class-admin-reports.php:296
+#: includes/class-admin-reports.php:629
 msgid "محصول / تنوع"
 msgstr ""
 
-#: includes/class-admin-bulk.php:272
+#: includes/class-admin-bulk.php:309
 #: includes/class-admin-history.php:288
 #: includes/class-admin-history.php:340
 #: includes/class-admin-history.php:409
 #: includes/class-admin-import.php:244
-#: includes/class-admin-reports.php:260
-#: includes/class-admin-reports.php:557
-#: includes/class-history.php:208
+#: includes/class-admin-reports.php:299
+#: includes/class-admin-reports.php:629
+#: includes/class-history.php:211
 msgid "فیلد"
 msgstr ""
 
-#: includes/class-admin-bulk.php:272
+#: includes/class-admin-bulk.php:309
 #: includes/class-admin-history.php:340
 #: includes/class-admin-import.php:244
-#: includes/class-admin-reports.php:557
+#: includes/class-admin-reports.php:629
 msgid "قبل"
 msgstr ""
 
-#: includes/class-admin-bulk.php:272
+#: includes/class-admin-bulk.php:309
 #: includes/class-admin-history.php:340
 #: includes/class-admin-import.php:244
-#: includes/class-admin-reports.php:557
+#: includes/class-admin-reports.php:629
 msgid "بعد"
 msgstr ""
 
-#: includes/class-admin-bulk.php:272
+#: includes/class-admin-bulk.php:309
 #: includes/class-admin-dashboard.php:98
 #: includes/class-admin-history.php:409
 #: includes/class-admin-import.php:244
-#: includes/class-admin-reports.php:190
-#: includes/class-admin-reports.php:263
-#: includes/class-admin-reports.php:396
-#: includes/class-admin-reports.php:426
-#: includes/class-admin-reports.php:557
+#: includes/class-admin-reports.php:229
+#: includes/class-admin-reports.php:302
+#: includes/class-admin-reports.php:435
+#: includes/class-admin-reports.php:465
+#: includes/class-admin-reports.php:629
 msgid "وضعیت"
 msgstr ""
 
-#: includes/class-admin-bulk.php:272
+#: includes/class-admin-bulk.php:309
 #: includes/class-admin-history.php:409
 #: includes/class-admin-import.php:244
-#: includes/class-admin.php:582
+#: includes/class-admin.php:609
 msgid "پیام"
 msgstr ""
 
-#: includes/class-admin-bulk.php:300
+#: includes/class-admin-bulk.php:335
+#: includes/class-admin-import.php:274
+msgid "نمایش %1$d تا %2$d از %3$d مورد؛ برای دیدن بقیه صفحه‌ها را ورق بزنید (همه موارد در پیش‌نمایش و عملیات لحاظ می‌شوند)."
+msgstr ""
+
+#: includes/class-admin-bulk.php:350
 msgid "عملیات گروهی قیمت‌گذاری با همین پیش‌نمایش در پس‌زمینه اجرا شود؟"
 msgstr ""
 
-#: includes/class-admin-bulk.php:300
+#: includes/class-admin-bulk.php:350
 msgid "تأیید و اجرای عملیات گروهی"
 msgstr ""
 
-#: includes/class-admin-bulk.php:302
-#: includes/class-admin-import.php:266
-msgid "در این جدول ۱٬۰۰۰ مورد اول نمایش داده شد؛ همه موارد در گزارش عملیات دیده می‌شوند."
-msgstr ""
-
-#: includes/class-admin-bulk.php:304
-#: includes/class-admin-import.php:275
+#: includes/class-admin-bulk.php:351
+#: includes/class-admin-import.php:291
 msgid "پیش‌نمایش تا ۱۵ دقیقه معتبر است. اگر قیمت محصولی تا زمان اجرا تغییر کند، آن مورد به‌عنوان تعارض ثبت و بدون بازنویسی رد می‌شود."
 msgstr ""
 
-#: includes/class-admin-bulk.php:307
+#: includes/class-admin-bulk.php:354
 msgid "موردی برای اعمال وجود ندارد؛ پیش‌نمایش جدید با انتخاب یا قاعده دیگر بگیرید."
 msgstr ""
 
@@ -230,22 +239,22 @@ msgid "زمان‌بند Action Scheduler در دسترس نیست؛ پیش‌ن
 msgstr ""
 
 #: includes/class-admin-dashboard.php:77
-#: includes/class-admin-reports.php:380
+#: includes/class-admin-reports.php:419
 msgid "کل عملیات"
 msgstr ""
 
 #: includes/class-admin-dashboard.php:78
-#: includes/class-admin-reports.php:381
+#: includes/class-admin-reports.php:420
 msgid "در انتظار / در حال اجرا"
 msgstr ""
 
 #: includes/class-admin-dashboard.php:79
-#: includes/class-admin-reports.php:382
+#: includes/class-admin-reports.php:421
 msgid "ناموفق / نسبی / نیازمند بازبینی"
 msgstr ""
 
 #: includes/class-admin-dashboard.php:80
-#: includes/class-admin-reports.php:383
+#: includes/class-admin-reports.php:422
 msgid "اقلام متعارض"
 msgstr ""
 
@@ -259,20 +268,24 @@ msgstr ""
 
 #: includes/class-admin-dashboard.php:85
 #: includes/class-admin-quick.php:89
+#: includes/class-admin.php:30
 msgid "ویرایش سریع قیمت"
 msgstr ""
 
 #: includes/class-admin-dashboard.php:87
+#: includes/class-admin.php:32
 msgid "ورود و خروج CSV"
 msgstr ""
 
 #: includes/class-admin-dashboard.php:88
 #: includes/class-admin-history.php:268
+#: includes/class-admin.php:33
 msgid "تاریخچه قیمت"
 msgstr ""
 
 #: includes/class-admin-dashboard.php:89
-#: includes/class-admin-reports.php:373
+#: includes/class-admin-reports.php:412
+#: includes/class-admin.php:34
 msgid "گزارش عملیات"
 msgstr ""
 
@@ -289,15 +302,15 @@ msgid "هنوز عملیاتی ثبت نشده است."
 msgstr ""
 
 #: includes/class-admin-dashboard.php:98
-#: includes/class-admin-reports.php:189
-#: includes/class-admin-reports.php:426
-#: includes/class-admin.php:337
-#: includes/class-admin.php:632
+#: includes/class-admin-reports.php:228
+#: includes/class-admin-reports.php:465
+#: includes/class-admin.php:346
+#: includes/class-admin.php:659
 msgid "نوع"
 msgstr ""
 
 #: includes/class-admin-dashboard.php:98
-#: includes/class-admin-reports.php:426
+#: includes/class-admin-reports.php:465
 msgid "پیشرفت"
 msgstr ""
 
@@ -306,7 +319,7 @@ msgid "ایجاد (UTC)"
 msgstr ""
 
 #: includes/class-admin-dashboard.php:108
-#: includes/class-admin-reports.php:450
+#: includes/class-admin-reports.php:489
 msgid "جزئیات"
 msgstr ""
 
@@ -327,7 +340,7 @@ msgid "تأیید می‌کنم با فعال‌کردن این گزینه، د�
 msgstr ""
 
 #: includes/class-admin-dashboard.php:142
-msgid "سقف درصد کاهش برای نقش‌های غیرمدیر (۰ = بدون سقف)"
+msgid "سقف درصد کاهش قیمت برای نقش‌های غیرمدیر (روی نتیجه نهایی همه روش‌ها؛ ۰ = بدون سقف)"
 msgstr ""
 
 #: includes/class-admin-dashboard.php:144
@@ -343,7 +356,7 @@ msgid "ذخیره تنظیمات"
 msgstr ""
 
 #: includes/class-admin-history.php:42
-#: includes/class-admin-reports.php:61
+#: includes/class-admin-reports.php:62
 msgid "ساخت پیش‌نمایش بازگردانی ناموفق بود."
 msgstr ""
 
@@ -392,8 +405,8 @@ msgid "جست‌وجو (نام/شناسه محصول)"
 msgstr ""
 
 #: includes/class-admin-history.php:286
-#: includes/class-admin-reports.php:258
-#: includes/class-history.php:205
+#: includes/class-admin-reports.php:297
+#: includes/class-history.php:208
 msgid "شناسه محصول"
 msgstr ""
 
@@ -403,7 +416,7 @@ msgstr ""
 
 #: includes/class-admin-history.php:294
 #: includes/class-admin-history.php:340
-#: includes/class-history.php:211
+#: includes/class-history.php:214
 msgid "منبع"
 msgstr ""
 
@@ -416,9 +429,9 @@ msgid "شناسه عامل (۰ = سیستم)"
 msgstr ""
 
 #: includes/class-admin-history.php:302
-#: includes/class-admin-reports.php:188
-#: includes/class-admin-reports.php:256
-#: includes/class-history.php:213
+#: includes/class-admin-reports.php:227
+#: includes/class-admin-reports.php:295
+#: includes/class-history.php:216
 msgid "شناسه عملیات"
 msgstr ""
 
@@ -441,14 +454,14 @@ msgid "تا تاریخ (شمسی یا میلادی)"
 msgstr ""
 
 #: includes/class-admin-history.php:310
-#: includes/class-admin-reports.php:402
-#: includes/class-admin-reports.php:544
+#: includes/class-admin-reports.php:441
+#: includes/class-admin-reports.php:616
 msgid "اعمال فیلتر"
 msgstr ""
 
 #: includes/class-admin-history.php:311
-#: includes/class-admin-reports.php:403
-#: includes/class-admin.php:359
+#: includes/class-admin-reports.php:442
+#: includes/class-admin.php:368
 msgid "حذف فیلترها"
 msgstr ""
 
@@ -469,7 +482,7 @@ msgid "%d ردیف مطابق فیلتر پیدا شد."
 msgstr ""
 
 #: includes/class-admin-history.php:338
-#: includes/class-admin.php:631
+#: includes/class-admin.php:658
 msgid "انتخاب همه"
 msgstr ""
 
@@ -478,12 +491,12 @@ msgid "زمان (فروشگاه / UTC)"
 msgstr ""
 
 #: includes/class-admin-history.php:340
-#: includes/class-history.php:212
+#: includes/class-history.php:215
 msgid "عامل"
 msgstr ""
 
 #: includes/class-admin-history.php:340
-#: includes/class-admin.php:582
+#: includes/class-admin.php:609
 msgid "مرجع"
 msgstr ""
 
@@ -492,12 +505,12 @@ msgid "ردیف تاریخچه‌ای با این فیلتر پیدا نشد."
 msgstr ""
 
 #: includes/class-admin-history.php:351
-#: includes/class-admin.php:587
+#: includes/class-admin.php:614
 msgid "عملیات"
 msgstr ""
 
 #: includes/class-admin-history.php:354
-#: includes/class-history.php:214
+#: includes/class-history.php:217
 msgid "بازگردانی از"
 msgstr ""
 
@@ -546,7 +559,7 @@ msgid "تأیید و اجرای بازگردانی امن"
 msgstr ""
 
 #: includes/class-admin-history.php:438
-msgid "پیش‌نمایش تا ۵ دقیقه معتبر است. پیش از اعمال هر مورد، قیمت فعلی دوباره با مقدار ثبت‌شده تاریخچه مقایسه می‌شود؛ در صورت تغییر جدید، مورد به‌عنوان تعارض ثبت و بدون بازنویسی رد می‌شود."
+msgid "پیش‌نمایش تا ۱۵ دقیقه معتبر است. پیش از اعمال هر مورد، قیمت فعلی دوباره با مقدار ثبت‌شده تاریخچه مقایسه می‌شود؛ در صورت تغییر جدید، مورد به‌عنوان تعارض ثبت و بدون بازنویسی رد می‌شود."
 msgstr ""
 
 #: includes/class-admin-history.php:441
@@ -645,19 +658,19 @@ msgstr ""
 msgid "ردشده‌ها و توضیحات (%d)"
 msgstr ""
 
-#: includes/class-admin-import.php:273
+#: includes/class-admin-import.php:289
 msgid "تأیید می‌کنم قیمت‌های این پیش‌نمایش در پس‌زمینه اعمال شوند."
 msgstr ""
 
-#: includes/class-admin-import.php:274
+#: includes/class-admin-import.php:290
 msgid "تغییرات این پیش‌نمایش ورود CSV اعمال شود؟"
 msgstr ""
 
-#: includes/class-admin-import.php:274
+#: includes/class-admin-import.php:290
 msgid "تأیید و اجرای ورود CSV"
 msgstr ""
 
-#: includes/class-admin-import.php:278
+#: includes/class-admin-import.php:294
 msgid "مورد قابل اعمالی وجود ندارد؛ ردیف‌های ردشده را ببینید و CSV را اصلاح کنید."
 msgstr ""
 
@@ -686,7 +699,7 @@ msgid "تغییرات قیمت این جدول ذخیره شود؟"
 msgstr ""
 
 #: includes/class-admin-quick.php:118
-#: includes/class-admin-quick.php:229
+#: includes/class-admin-quick.php:247
 msgid "ذخیره تغییرات"
 msgstr ""
 
@@ -695,20 +708,20 @@ msgid "فقط ردیف‌هایی که مقدارشان را عوض کرده‌�
 msgstr ""
 
 #: includes/class-admin-quick.php:132
-#: includes/class-admin-quick.php:171
-#: includes/class-admin-quick.php:220
-#: includes/class-admin.php:632
-#: includes/class-admin.php:664
-#: includes/class-pricing.php:126
+#: includes/class-admin-quick.php:173
+#: includes/class-admin-quick.php:238
+#: includes/class-admin.php:659
+#: includes/class-admin.php:691
+#: includes/class-pricing.php:129
 msgid "قیمت عادی"
 msgstr ""
 
 #: includes/class-admin-quick.php:132
-#: includes/class-admin-quick.php:173
-#: includes/class-admin-quick.php:220
-#: includes/class-admin.php:632
-#: includes/class-admin.php:665
-#: includes/class-pricing.php:125
+#: includes/class-admin-quick.php:175
+#: includes/class-admin-quick.php:238
+#: includes/class-admin.php:659
+#: includes/class-admin.php:692
+#: includes/class-pricing.php:128
 msgid "قیمت فروش"
 msgstr ""
 
@@ -717,12 +730,12 @@ msgid "وضعیت فعلی"
 msgstr ""
 
 #: includes/class-admin-quick.php:135
-#: includes/class-admin.php:635
+#: includes/class-admin.php:662
 msgid "محصولی با این فیلتر پیدا نشد."
 msgstr ""
 
 #: includes/class-admin-quick.php:141
-#: includes/class-admin.php:644
+#: includes/class-admin.php:671
 msgid "SKU:"
 msgstr ""
 
@@ -730,618 +743,678 @@ msgstr ""
 msgid "ویرایش تنوع‌ها"
 msgstr ""
 
-#: includes/class-admin-quick.php:173
+#: includes/class-admin-quick.php:175
 msgid "بدون فروش ویژه"
 msgstr ""
 
-#: includes/class-admin-quick.php:185
+#: includes/class-admin-quick.php:182
+msgid "تخفیف زمان‌بندی‌شده: از %1$s تا %2$s (UTC)"
+msgstr ""
+
+#: includes/class-admin-quick.php:187
+msgid "این بازه منقضی شده و قیمت فروش اکنون در فروشگاه اعمال نمی‌شود."
+msgstr ""
+
+#: includes/class-admin-quick.php:203
 msgid "بازگشت به جست‌وجو و فیلتر محصولات"
 msgstr ""
 
-#: includes/class-admin-quick.php:210
+#: includes/class-admin-quick.php:228
 msgid "ویرایش قیمت‌های محصول"
 msgstr ""
 
-#: includes/class-admin-quick.php:212
+#: includes/class-admin-quick.php:230
 msgid "محصول یا تنوعی با این شناسه پیدا نشد."
 msgstr ""
 
-#: includes/class-admin-quick.php:229
+#: includes/class-admin-quick.php:247
 msgid "تغییرات قیمت ذخیره شود؟"
 msgstr ""
 
-#: includes/class-admin-reports.php:42
+#: includes/class-admin-reports.php:43
 msgid "برای بازگردانی این عملیات باید کادر تأیید صریح را علامت بزنید."
 msgstr ""
 
-#: includes/class-admin-reports.php:47
-#: includes/class-admin-reports.php:471
+#: includes/class-admin-reports.php:48
+#: includes/class-admin-reports.php:89
+#: includes/class-admin-reports.php:510
 msgid "عملیات انتخابی پیدا نشد."
 msgstr ""
 
-#: includes/class-admin-reports.php:51
+#: includes/class-admin-reports.php:52
 msgid "این عملیات هنوز در حال اجراست؛ پس از پایان آن دوباره تلاش کنید."
 msgstr ""
 
-#: includes/class-admin-reports.php:56
+#: includes/class-admin-reports.php:57
 msgid "برای این عملیات تغییر قیمت قابل بازگردانی ثبت نشده است."
 msgstr ""
 
-#: includes/class-admin-reports.php:69
+#: includes/class-admin-reports.php:70
 msgid "پیش‌نمایش بازگردانی این عملیات آماده شد؛ آن را در صفحه تاریخچه بررسی و سپس تأیید کنید. هنوز هیچ قیمتی تغییر نکرده است."
 msgstr ""
 
-#: includes/class-admin-reports.php:72
-msgid "توجه: فقط %d ردیف آخر این عملیات در این پیش‌نمایش بررسی شد."
+#: includes/class-admin-reports.php:73
+msgid "توجه: در این پیش‌نمایش فقط %d ردیف آخر این عملیات (که هنوز بازگردانی نشده‌اند) بررسی شد؛ پس از تأیید، دوباره دکمه بازگردانی را بزنید تا ردیف‌های قبلی بررسی شوند."
 msgstr ""
 
-#: includes/class-admin-reports.php:83
-msgid "عملیات انتخابی برای خروجی پیدا نشد."
+#: includes/class-admin-reports.php:99
+msgid "برای لغو عملیات باید کادر تأیید صریح را علامت بزنید."
 msgstr ""
 
-#: includes/class-admin-reports.php:90
-msgid "خروجی CSV امن گزارش عملیات با %d ردیف تولید شد."
+#: includes/class-admin-reports.php:105
+msgid "این تغییر وضعیت در حال حاضر برای عملیات انتخابی ممکن نیست."
+msgstr ""
+
+#: includes/class-admin-reports.php:109
+msgid "عملیات به‌طور موقت متوقف شد؛ برای ادامه دکمه «ادامه» را بزنید."
+msgstr ""
+
+#: includes/class-admin-reports.php:110
+msgid "عملیات از سر گرفته شد و در پس‌زمینه ادامه می‌یابد."
+msgstr ""
+
+#: includes/class-admin-reports.php:111
+msgid "عملیات لغو شد؛ موارد اعمال‌نشده دیگر اجرا نمی‌شوند."
 msgstr ""
 
 #: includes/class-admin-reports.php:113
+msgid "وضعیت عملیات تغییر کرد."
+msgstr ""
+
+#: includes/class-admin-reports.php:122
+msgid "عملیات انتخابی برای خروجی پیدا نشد."
+msgstr ""
+
+#: includes/class-admin-reports.php:129
+msgid "خروجی CSV امن گزارش عملیات با %d ردیف تولید شد."
+msgstr ""
+
+#: includes/class-admin-reports.php:152
 msgid "شناسه عملیات معتبر نیست."
 msgstr ""
 
-#: includes/class-admin-reports.php:117
+#: includes/class-admin-reports.php:156
 msgid "عملیات پیدا نشد."
 msgstr ""
 
-#: includes/class-admin-reports.php:191
-#: includes/class-admin-reports.php:492
+#: includes/class-admin-reports.php:230
+#: includes/class-admin-reports.php:531
 msgid "کل موارد"
 msgstr ""
 
-#: includes/class-admin-reports.php:192
-#: includes/class-admin-reports.php:494
+#: includes/class-admin-reports.php:231
+#: includes/class-admin-reports.php:533
 msgid "اعمال/بازگردانده‌شده"
 msgstr ""
 
-#: includes/class-admin-reports.php:193
-#: includes/class-admin-reports.php:495
-#: includes/class-operations.php:1158
+#: includes/class-admin-reports.php:232
+#: includes/class-admin-reports.php:534
+#: includes/class-operations.php:1487
 msgid "ردشده"
 msgstr ""
 
-#: includes/class-admin-reports.php:194
-#: includes/class-admin-reports.php:496
-#: includes/class-operations.php:1159
+#: includes/class-admin-reports.php:233
+#: includes/class-admin-reports.php:535
+#: includes/class-operations.php:1488
 msgid "تعارض"
 msgstr ""
 
-#: includes/class-admin-reports.php:195
-#: includes/class-admin-reports.php:497
-#: includes/class-operations.php:1135
-#: includes/class-operations.php:1160
+#: includes/class-admin-reports.php:234
+#: includes/class-admin-reports.php:536
+#: includes/class-operations.php:1463
+#: includes/class-operations.php:1489
 msgid "ناموفق"
 msgstr ""
 
-#: includes/class-admin-reports.php:196
-#: includes/class-admin-reports.php:493
-#: includes/class-operations.php:1130
-#: includes/class-operations.php:1155
+#: includes/class-admin-reports.php:235
+#: includes/class-admin-reports.php:532
+#: includes/class-operations.php:1457
+#: includes/class-operations.php:1483
 msgid "در انتظار"
 msgstr ""
 
-#: includes/class-admin-reports.php:197
-#: includes/class-admin-reports.php:426
+#: includes/class-admin-reports.php:236
+#: includes/class-admin-reports.php:465
 msgid "ایجادکننده"
 msgstr ""
 
-#: includes/class-admin-reports.php:198
+#: includes/class-admin-reports.php:237
 msgid "زمان ایجاد (UTC)"
 msgstr ""
 
-#: includes/class-admin-reports.php:199
+#: includes/class-admin-reports.php:238
 msgid "زمان شروع (UTC)"
 msgstr ""
 
-#: includes/class-admin-reports.php:200
+#: includes/class-admin-reports.php:239
 msgid "زمان پایان (UTC)"
 msgstr ""
 
-#: includes/class-admin-reports.php:201
-#: includes/class-admin-reports.php:264
-#: includes/class-admin-reports.php:557
+#: includes/class-admin-reports.php:240
+#: includes/class-admin-reports.php:303
+#: includes/class-admin-reports.php:629
 msgid "خطا"
 msgstr ""
 
-#: includes/class-admin-reports.php:255
+#: includes/class-admin-reports.php:294
 msgid "شناسه قلم"
 msgstr ""
 
-#: includes/class-admin-reports.php:259
-#: includes/class-history.php:206
+#: includes/class-admin-reports.php:298
+#: includes/class-history.php:209
 msgid "شناسه تنوع"
 msgstr ""
 
-#: includes/class-admin-reports.php:261
-#: includes/class-history.php:209
+#: includes/class-admin-reports.php:300
+#: includes/class-history.php:212
 msgid "مقدار قبل"
 msgstr ""
 
-#: includes/class-admin-reports.php:262
-#: includes/class-history.php:210
+#: includes/class-admin-reports.php:301
+#: includes/class-history.php:213
 msgid "مقدار بعد"
 msgstr ""
 
-#: includes/class-admin-reports.php:265
+#: includes/class-admin-reports.php:304
 msgid "زمان اعمال (UTC)"
 msgstr ""
 
-#: includes/class-admin-reports.php:266
+#: includes/class-admin-reports.php:305
 msgid "زمان بازگردانی (UTC)"
 msgstr ""
 
-#: includes/class-admin-reports.php:374
+#: includes/class-admin-reports.php:413
 msgid "وضعیت عملیات قیمت‌گذاری گروهی، ورود CSV و بازگردانی را اینجا ببینید: پیشرفت، نتیجه هر قلم (قبل/بعد)، خطاها و خروجی CSV امن. عملیات‌ها در پس‌زمینه و به‌صورت دسته‌ای اجرا می‌شوند تا صفحه کند نشود."
 msgstr ""
 
-#: includes/class-admin-reports.php:377
+#: includes/class-admin-reports.php:416
 msgid "Action Scheduler در دسترس نیست؛ عملیات جدید ایجاد نمی‌شود."
 msgstr ""
 
-#: includes/class-admin-reports.php:388
+#: includes/class-admin-reports.php:427
 msgid "فیلتر و خروجی"
 msgstr ""
 
-#: includes/class-admin-reports.php:390
+#: includes/class-admin-reports.php:429
 msgid "نوع عملیات"
 msgstr ""
 
-#: includes/class-admin-reports.php:391
+#: includes/class-admin-reports.php:430
 msgid "همه نوع‌ها"
 msgstr ""
 
-#: includes/class-admin-reports.php:397
-#: includes/class-admin-reports.php:539
-#: includes/class-admin.php:349
+#: includes/class-admin-reports.php:436
+#: includes/class-admin-reports.php:611
+#: includes/class-admin.php:358
 msgid "همه وضعیت‌ها"
 msgstr ""
 
-#: includes/class-admin-reports.php:410
+#: includes/class-admin-reports.php:449
 msgid "خروجی CSV امن خلاصه عملیات (حداکثر ۱۰٬۰۰۰ ردیف)"
 msgstr ""
 
-#: includes/class-admin-reports.php:411
+#: includes/class-admin-reports.php:450
 msgid "سلول‌های CSV در برابر فرمول‌های صفحه‌گسترده محافظت می‌شوند."
 msgstr ""
 
-#: includes/class-admin-reports.php:419
+#: includes/class-admin-reports.php:458
 msgid "فهرست عملیات"
 msgstr ""
 
-#: includes/class-admin-reports.php:422
+#: includes/class-admin-reports.php:461
 msgid "%d عملیات مطابق فیلتر پیدا شد."
 msgstr ""
 
-#: includes/class-admin-reports.php:426
+#: includes/class-admin-reports.php:465
 msgid "نتایج اقلام"
 msgstr ""
 
-#: includes/class-admin-reports.php:426
+#: includes/class-admin-reports.php:465
 msgid "ایجاد (فروشگاه / UTC)"
 msgstr ""
 
-#: includes/class-admin-reports.php:426
+#: includes/class-admin-reports.php:465
 msgid "پایان (UTC)"
 msgstr ""
 
-#: includes/class-admin-reports.php:426
+#: includes/class-admin-reports.php:465
 msgid "اقدام"
 msgstr ""
 
-#: includes/class-admin-reports.php:429
+#: includes/class-admin-reports.php:468
 msgid "عملیاتی با این فیلتر پیدا نشد."
 msgstr ""
 
-#: includes/class-admin-reports.php:438
+#: includes/class-admin-reports.php:477
 msgid "در انتظار:"
 msgstr ""
 
-#: includes/class-admin-reports.php:441
+#: includes/class-admin-reports.php:480
 msgid "موفق %1$d · رد %2$d · تعارض %3$d · ناموفق %4$d"
 msgstr ""
 
-#: includes/class-admin-reports.php:450
+#: includes/class-admin-reports.php:489
 msgid "تاریخچه"
 msgstr ""
 
-#: includes/class-admin-reports.php:468
+#: includes/class-admin-reports.php:507
 msgid "جزئیات عملیات"
 msgstr ""
 
-#: includes/class-admin-reports.php:469
+#: includes/class-admin-reports.php:508
 msgid "بازگشت به فهرست عملیات"
 msgstr ""
 
-#: includes/class-admin-reports.php:486
+#: includes/class-admin-reports.php:525
 msgid "عملیات #%1$d: %2$s"
 msgstr ""
 
-#: includes/class-admin-reports.php:501
+#: includes/class-admin-reports.php:540
 msgid "نوع: %1$s · ایجادکننده: %2$s · ایجاد (UTC): %3$s · شروع (UTC): %4$s · پایان (UTC): %5$s"
 msgstr ""
 
-#: includes/class-admin-reports.php:509
+#: includes/class-admin-reports.php:548
 msgid "قاعده:"
 msgstr ""
 
-#: includes/class-admin-reports.php:515
+#: includes/class-admin-reports.php:554
 msgid "این عملیات در پس‌زمینه و به‌صورت دسته‌ای اجرا می‌شود و وضعیت آن در همین صفحه به‌روزرسانی می‌شود. اگر اجرای قبلی قطع شود، زمان‌بند وردپرس آن را از همان‌جا ادامه می‌دهد و صفحه کند نمی‌شود."
 msgstr ""
 
-#: includes/class-admin-reports.php:525
+#: includes/class-admin-reports.php:562
+msgid "توقف موقت"
+msgstr ""
+
+#: includes/class-admin-reports.php:568
+#: includes/class-admin-reports.php:584
+msgid "تأیید می‌کنم موارد اعمال‌نشده این عملیات دیگر اجرا نشوند."
+msgstr ""
+
+#: includes/class-admin-reports.php:569
+#: includes/class-admin-reports.php:585
+msgid "این عملیات لغو شود؟ موارد اعمال‌نشده دیگر اجرا نمی‌شوند."
+msgstr ""
+
+#: includes/class-admin-reports.php:569
+#: includes/class-admin-reports.php:585
+msgid "لغو عملیات"
+msgstr ""
+
+#: includes/class-admin-reports.php:578
+msgid "ادامه عملیات"
+msgstr ""
+
+#: includes/class-admin-reports.php:597
 msgid "تأیید می‌کنم قیمت‌های اعمال‌شده این عملیات (فقط در صورت عدم تغییر جدید) برگردانده شوند."
 msgstr ""
 
-#: includes/class-admin-reports.php:526
+#: includes/class-admin-reports.php:598
 msgid "پیش‌نمایش بازگردانی همه تغییرات این عملیات ساخته شود؟"
 msgstr ""
 
-#: includes/class-admin-reports.php:526
+#: includes/class-admin-reports.php:598
 msgid "بازگردانی همه تغییرات این عملیات (با پیش‌نمایش امن)"
 msgstr ""
 
-#: includes/class-admin-reports.php:528
+#: includes/class-admin-reports.php:600
 msgid "ابتدا پیش‌نمایش امن در صفحه تاریخچه ساخته می‌شود؛ هیچ قیمتی تا تأیید نهایی تغییر نمی‌کند و قیمت‌های تغییرکرده بعدی حفظ می‌شوند."
 msgstr ""
 
-#: includes/class-admin-reports.php:532
+#: includes/class-admin-reports.php:604
 msgid "رخدادهای این عملیات"
 msgstr ""
 
-#: includes/class-admin-reports.php:536
+#: includes/class-admin-reports.php:608
 msgid "اقلام عملیات"
 msgstr ""
 
-#: includes/class-admin-reports.php:538
+#: includes/class-admin-reports.php:610
 msgid "وضعیت قلم"
 msgstr ""
 
-#: includes/class-admin-reports.php:545
+#: includes/class-admin-reports.php:617
 msgid "حذف فیلتر"
 msgstr ""
 
-#: includes/class-admin-reports.php:552
+#: includes/class-admin-reports.php:624
 msgid "خروجی CSV امن اقلام این عملیات (قبل/بعد و خطاها، حداکثر ۱۰٬۰۰۰ ردیف)"
 msgstr ""
 
-#: includes/class-admin-reports.php:557
+#: includes/class-admin-reports.php:629
 msgid "اعمال/بازگردانی (UTC)"
 msgstr ""
 
-#: includes/class-admin-reports.php:560
+#: includes/class-admin-reports.php:632
 msgid "قلمی با این فیلتر پیدا نشد."
 msgstr ""
 
-#: includes/class-admin-reports.php:578
+#: includes/class-admin-reports.php:650
 msgid "اعمال:"
 msgstr ""
 
-#: includes/class-admin-reports.php:578
+#: includes/class-admin-reports.php:650
 msgid "بازگردانی:"
 msgstr ""
 
-#: includes/class-admin-reports.php:583
+#: includes/class-admin-reports.php:655
 msgid "حداکثر ۵۰۰ قلم در این جدول نمایش داده شد؛ برای دریافت همه اقلام از خروجی CSV امن استفاده کنید."
 msgstr ""
 
-#: includes/class-admin-reports.php:585
+#: includes/class-admin-reports.php:657
 msgid "قیمت‌های متعارض هرگز بازنویسی نمی‌شوند و تغییرات جدید مدیر حفظ می‌شوند."
 msgstr ""
 
-#: includes/class-admin.php:47
+#: includes/class-admin.php:29
+msgid "داشبورد قیمت"
+msgstr ""
+
+#: includes/class-admin.php:56
 msgid "ویرایشگر قیمت"
 msgstr ""
 
-#: includes/class-admin.php:88
+#: includes/class-admin.php:97
 msgid "شماره، SKU یا نام محصول را وارد کنید…"
 msgstr ""
 
-#: includes/class-admin.php:89
+#: includes/class-admin.php:98
 msgid "محصولی پیدا نشد."
 msgstr ""
 
-#: includes/class-admin.php:90
+#: includes/class-admin.php:99
 msgid "افزودن"
 msgstr ""
 
-#: includes/class-admin.php:91
+#: includes/class-admin.php:100
 msgid "امروز"
 msgstr ""
 
-#: includes/class-admin.php:92
+#: includes/class-admin.php:101
 msgid "ماه قبل"
 msgstr ""
 
-#: includes/class-admin.php:93
+#: includes/class-admin.php:102
 msgid "ماه بعد"
 msgstr ""
 
-#: includes/class-admin.php:95
+#: includes/class-admin.php:104
 msgid "فروردین"
 msgstr ""
 
-#: includes/class-admin.php:96
+#: includes/class-admin.php:105
 msgid "اردیبهشت"
 msgstr ""
 
-#: includes/class-admin.php:97
+#: includes/class-admin.php:106
 msgid "خرداد"
 msgstr ""
 
-#: includes/class-admin.php:98
+#: includes/class-admin.php:107
 msgid "تیر"
 msgstr ""
 
-#: includes/class-admin.php:99
+#: includes/class-admin.php:108
 msgid "مرداد"
 msgstr ""
 
-#: includes/class-admin.php:100
+#: includes/class-admin.php:109
 msgid "شهریور"
 msgstr ""
 
-#: includes/class-admin.php:101
+#: includes/class-admin.php:110
 msgid "مهر"
 msgstr ""
 
-#: includes/class-admin.php:102
+#: includes/class-admin.php:111
 msgid "آبان"
 msgstr ""
 
-#: includes/class-admin.php:103
+#: includes/class-admin.php:112
 msgid "آذر"
 msgstr ""
 
-#: includes/class-admin.php:104
+#: includes/class-admin.php:113
 msgid "دی"
 msgstr ""
 
-#: includes/class-admin.php:105
+#: includes/class-admin.php:114
 msgid "بهمن"
 msgstr ""
 
-#: includes/class-admin.php:106
+#: includes/class-admin.php:115
 msgid "اسفند"
 msgstr ""
 
-#: includes/class-admin.php:109
+#: includes/class-admin.php:118
 msgid "ش"
 msgstr ""
 
-#: includes/class-admin.php:110
+#: includes/class-admin.php:119
 msgid "ی"
 msgstr ""
 
-#: includes/class-admin.php:111
+#: includes/class-admin.php:120
 msgid "د"
 msgstr ""
 
-#: includes/class-admin.php:112
+#: includes/class-admin.php:121
 msgid "س"
 msgstr ""
 
-#: includes/class-admin.php:113
+#: includes/class-admin.php:122
 msgid "چ"
 msgstr ""
 
-#: includes/class-admin.php:114
+#: includes/class-admin.php:123
 msgid "پ"
 msgstr ""
 
-#: includes/class-admin.php:115
+#: includes/class-admin.php:124
 msgid "ج"
 msgstr ""
 
-#: includes/class-admin.php:124
+#: includes/class-admin.php:133
 msgid "شما اجازه دسترسی به این بخش را ندارید."
 msgstr ""
 
-#: includes/class-admin.php:125
+#: includes/class-admin.php:134
 msgid "دسترسی غیرمجاز"
 msgstr ""
 
-#: includes/class-admin.php:246
+#: includes/class-admin.php:255
 msgid "دسته‌بندی"
 msgstr ""
 
-#: includes/class-admin.php:246
+#: includes/class-admin.php:255
 msgid "همه دسته‌ها"
 msgstr ""
 
-#: includes/class-admin.php:313
+#: includes/class-admin.php:322
 msgid "ویژگی"
 msgstr ""
 
-#: includes/class-admin.php:315
+#: includes/class-admin.php:324
 msgid "همه ویژگی‌ها"
 msgstr ""
 
-#: includes/class-admin.php:335
+#: includes/class-admin.php:344
 msgid "جست‌وجو"
 msgstr ""
 
-#: includes/class-admin.php:336
+#: includes/class-admin.php:345
 msgid "نام، SKU یا شناسه محصول"
 msgstr ""
 
-#: includes/class-admin.php:339
+#: includes/class-admin.php:348
 msgid "همه"
 msgstr ""
 
-#: includes/class-admin.php:340
-#: includes/class-admin.php:641
+#: includes/class-admin.php:349
+#: includes/class-admin.php:668
 msgid "ساده"
 msgstr ""
 
-#: includes/class-admin.php:341
-#: includes/class-admin.php:641
+#: includes/class-admin.php:350
+#: includes/class-admin.php:668
 msgid "متغیر"
 msgstr ""
 
-#: includes/class-admin.php:344
+#: includes/class-admin.php:353
 msgid "برچسب"
 msgstr ""
 
-#: includes/class-admin.php:344
+#: includes/class-admin.php:353
 msgid "همه برچسب‌ها"
 msgstr ""
 
-#: includes/class-admin.php:345
+#: includes/class-admin.php:354
 msgid "برند"
 msgstr ""
 
-#: includes/class-admin.php:345
+#: includes/class-admin.php:354
 msgid "همه برندها"
 msgstr ""
 
-#: includes/class-admin.php:347
+#: includes/class-admin.php:356
 msgid "موجودی"
 msgstr ""
 
-#: includes/class-admin.php:349
+#: includes/class-admin.php:358
 msgid "موجود"
 msgstr ""
 
-#: includes/class-admin.php:349
+#: includes/class-admin.php:358
 msgid "ناموجود"
 msgstr ""
 
-#: includes/class-admin.php:349
+#: includes/class-admin.php:358
 msgid "قابل سفارش (پیش‌سفارش)"
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:363
 msgid "قیمت از"
 msgstr ""
 
-#: includes/class-admin.php:356
+#: includes/class-admin.php:365
 msgid "تا"
 msgstr ""
 
-#: includes/class-admin.php:358
+#: includes/class-admin.php:367
 msgid "فیلتر"
 msgstr ""
 
-#: includes/class-admin.php:404
+#: includes/class-admin.php:413
 msgid "همه محصولات مطابق فیلتر فعلی انتخاب شوند (حداکثر %d محصول؛ محصول متغیر به همه تنوع‌ها اعمال می‌شود)"
 msgstr ""
 
-#: includes/class-admin.php:430
-msgid "سقف کاهش درصدی مجاز برای نقش شما %s٪ است؛ برای این تغییر با مدیر فروشگاه هماهنگ کنید."
+#: includes/class-admin.php:435
+msgid "سقف کاهش قیمت مجاز برای نقش شما %s٪ است؛ برای این تغییر با مدیر فروشگاه هماهنگ کنید."
 msgstr ""
 
-#: includes/class-admin.php:555
-#: includes/class-operations.php:1137
+#: includes/class-admin.php:582
+#: includes/class-operations.php:1465
 msgid "نیازمند بازبینی"
 msgstr ""
 
-#: includes/class-admin.php:578
+#: includes/class-admin.php:605
 msgid "رخدادی ثبت نشده است."
 msgstr ""
 
-#: includes/class-admin.php:582
-#: includes/class-history.php:203
+#: includes/class-admin.php:609
+#: includes/class-history.php:206
 msgid "زمان (UTC)"
 msgstr ""
 
-#: includes/class-admin.php:582
+#: includes/class-admin.php:609
 msgid "شدت"
 msgstr ""
 
-#: includes/class-admin.php:582
+#: includes/class-admin.php:609
 msgid "رخداد"
 msgstr ""
 
-#: includes/class-admin.php:609
+#: includes/class-admin.php:636
 msgid "%d مورد"
 msgstr ""
 
-#: includes/class-admin.php:632
+#: includes/class-admin.php:659
 msgid "محصول"
 msgstr ""
 
-#: includes/class-admin.php:632
+#: includes/class-admin.php:659
 msgid "تنوع‌ها"
 msgstr ""
 
-#: includes/class-admin.php:643
+#: includes/class-admin.php:670
 msgid "انتخاب محصول %1$s (#%2$d)"
 msgstr ""
 
-#: includes/class-admin.php:645
+#: includes/class-admin.php:672
 msgid "همه تنوع‌ها اعمال می‌شوند"
 msgstr ""
 
-#: includes/class-admin.php:662
+#: includes/class-admin.php:689
 msgid "نوع قیمت"
 msgstr ""
 
-#: includes/class-admin.php:667
+#: includes/class-admin.php:694
 msgid "روش"
 msgstr ""
 
-#: includes/class-admin.php:673
+#: includes/class-admin.php:700
 msgid "مقدار (درصد یا مبلغ)"
 msgstr ""
 
-#: includes/class-admin.php:675
+#: includes/class-admin.php:702
 msgid "رند کردن قیمت جدید"
 msgstr ""
 
-#: includes/class-admin.php:693
+#: includes/class-admin.php:720
 msgid "جست‌وجوی سریع محصول (نام، SKU یا شناسه)"
 msgstr ""
 
-#: includes/class-admin.php:694
+#: includes/class-admin.php:721
 msgid "نام، SKU یا شناسه محصول…"
 msgstr ""
 
-#: includes/class-admin.php:696
+#: includes/class-admin.php:723
 msgid "شناسه‌های انتخابی (با ویرگول جدا شوند؛ محصول متغیر به همه تنوع‌ها اعمال می‌شود)"
 msgstr ""
 
-#: includes/class-admin.php:700
+#: includes/class-admin.php:727
 msgid "می‌توانید از جدول محصولات نیز تیک بزنید؛ شناسه‌های هر دو روش با هم ترکیب می‌شوند (حداکثر %d محصول)."
 msgstr ""
 
-#: includes/class-history.php:202
+#: includes/class-history.php:205
 msgid "شناسه"
 msgstr ""
 
-#: includes/class-history.php:204
+#: includes/class-history.php:207
 msgid "زمان فروشگاه"
 msgstr ""
 
-#: includes/class-history.php:207
+#: includes/class-history.php:210
 #: includes/class-import.php:304
 msgid "نام محصول"
 msgstr ""
 
-#: includes/class-history.php:258
+#: includes/class-history.php:261
 msgid "ویرایش سریع"
 msgstr ""
 
-#: includes/class-history.php:260
-#: includes/class-operations.php:1146
+#: includes/class-history.php:263
+#: includes/class-operations.php:1474
 msgid "ورود CSV"
 msgstr ""
 
-#: includes/class-history.php:261
+#: includes/class-history.php:264
 msgid "بازگردانی"
 msgstr ""
 
-#: includes/class-history.php:274
+#: includes/class-history.php:277
 msgid "سیستم / زمان‌بند"
 msgstr ""
 
-#: includes/class-history.php:281
+#: includes/class-history.php:284
 msgid "کاربر #%d"
 msgstr ""
 
@@ -1382,8 +1455,8 @@ msgid "خط %d: "
 msgstr ""
 
 #: includes/class-import.php:180
-#: includes/class-operations.php:71
-#: includes/class-operations.php:251
+#: includes/class-operations.php:74
+#: includes/class-operations.php:264
 msgid "محصول یا تنوع پیدا نشد."
 msgstr ""
 
@@ -1432,202 +1505,263 @@ msgstr ""
 msgid "فقط محصولات ساده و متغیر پشتیبانی می‌شوند."
 msgstr ""
 
-#: includes/class-operations.php:36
+#: includes/class-operations.php:39
 #: includes/class-pricing.php:34
-#: includes/class-pricing.php:213
-#: includes/class-pricing.php:278
+#: includes/class-pricing.php:216
+#: includes/class-pricing.php:324
 msgid "قاعده قیمت‌گذاری نامعتبر است."
 msgstr ""
 
-#: includes/class-operations.php:47
+#: includes/class-operations.php:50
 msgid "حداقل یک محصول انتخاب کنید."
 msgstr ""
 
-#: includes/class-operations.php:50
+#: includes/class-operations.php:53
 msgid "تعداد محصولات انتخاب‌شده بیش از حد مجاز است."
 msgstr ""
 
-#: includes/class-operations.php:54
+#: includes/class-operations.php:57
 msgid "هیچ محصول یا تنوع معتبری برای این عملیات پیدا نشد."
 msgstr ""
 
-#: includes/class-operations.php:59
+#: includes/class-operations.php:62
 msgid "تعداد تنوع‌های این انتخاب (%1$d مورد) از سقف مجاز عملیات (%2$d قلم) بیشتر است؛ انتخاب را به چند بخش تقسیم کنید."
 msgstr ""
 
-#: includes/class-operations.php:76
-#: includes/class-pricing.php:285
+#: includes/class-operations.php:79
+#: includes/class-pricing.php:331
 msgid "محاسبه قیمت ناموفق بود."
 msgstr ""
 
-#: includes/class-operations.php:80
+#: includes/class-operations.php:88
 msgid "قیمت تغییر نمی‌کند."
 msgstr ""
 
-#: includes/class-operations.php:90
-msgid "قیمت پس از محاسبه به صفر محدود شد؛ پیش از اعمال بررسی کنید."
-msgstr ""
-
-#: includes/class-operations.php:123
+#: includes/class-operations.php:130
 msgid "پیش‌نمایش معتبر نیست."
 msgstr ""
 
-#: includes/class-operations.php:158
+#: includes/class-operations.php:165
 msgid "پیش‌نمایش ورود CSV معتبر نیست."
 msgstr ""
 
-#: includes/class-operations.php:194
+#: includes/class-operations.php:205
 msgid "حداقل یک ردیف تاریخچه را برای بازگردانی انتخاب کنید."
 msgstr ""
 
-#: includes/class-operations.php:199
+#: includes/class-operations.php:210
 msgid "در هر درخواست حداکثر %d ردیف قابل بازگردانی است."
 msgstr ""
 
-#: includes/class-operations.php:212
+#: includes/class-operations.php:224
 msgid "ردیف تاریخچه #%d پیدا نشد."
 msgstr ""
 
-#: includes/class-operations.php:223
+#: includes/class-operations.php:235
 msgid "ردیف #%d فیلد قابل بازگردانی ندارد."
 msgstr ""
 
-#: includes/class-operations.php:232
+#: includes/class-operations.php:245
 msgid "ردیف #%d برای همین محصول و فیلد تکراری است؛ فقط یک ردیف قابل انتخاب است."
 msgstr ""
 
-#: includes/class-operations.php:262
+#: includes/class-operations.php:276
+#: includes/class-operations.php:285
 msgid "مقدار قبلی برای بازگردانی معتبر نیست."
 msgstr ""
 
-#: includes/class-operations.php:271
+#: includes/class-operations.php:294
 msgid "قیمت فعلی با مقدار ثبت‌شده در تاریخچه متفاوت است؛ برای جلوگیری از حذف تغییرات جدید بازگردانی انجام نمی‌شود."
 msgstr ""
 
-#: includes/class-operations.php:282
-msgid "مقدار قبلی قیمت فروش با قیمت عادی فعلی سازگار نیست."
-msgstr ""
-
-#: includes/class-operations.php:292
+#: includes/class-operations.php:303
 msgid "قیمت فعلی همان مقدار قبلی است؛ تغییری لازم نیست."
 msgstr ""
 
-#: includes/class-operations.php:318
+#: includes/class-operations.php:338
+msgid "مقدار قبلی قیمت فروش با قیمت عادی ناسازگار است."
+msgstr ""
+
+#: includes/class-operations.php:343
+#: includes/class-operations.php:360
+#: includes/class-operations.php:985
+msgid "قیمت فروش فعلی با قیمت عادی جدید سازگار نیست."
+msgstr ""
+
+#: includes/class-operations.php:352
+msgid "مقدار قبلی قیمت فروش با قیمت عادی فعلی سازگار نیست."
+msgstr ""
+
+#: includes/class-operations.php:372
 msgid "هیچ ردیف قابل بازگردانی پیدا نشد."
 msgstr ""
 
-#: includes/class-operations.php:332
+#: includes/class-operations.php:386
 msgid "پیش‌نمایش بازگردانی معتبر نیست."
 msgstr ""
 
-#: includes/class-operations.php:377
+#: includes/class-operations.php:431
 msgid "عملیات فعال #%d روی همین محصول در حال اجراست؛ برای جلوگیری از تداخل، تغییر انجام نشد."
 msgstr ""
 
-#: includes/class-operations.php:396
+#: includes/class-operations.php:450
 msgid "نوع عملیات معتبر نیست."
 msgstr ""
 
-#: includes/class-operations.php:399
+#: includes/class-operations.php:453
 msgid "هیچ موردی برای این عملیات وجود ندارد."
 msgstr ""
 
-#: includes/class-operations.php:433
-#: includes/class-operations.php:758
+#: includes/class-operations.php:487
+#: includes/class-operations.php:955
 msgid "اطلاعات قبل/بعد این مورد ناقص است."
 msgstr ""
 
-#: includes/class-operations.php:456
+#: includes/class-operations.php:510
 msgid "هیچ مورد معتبری برای این عملیات پیدا نشد."
 msgstr ""
 
-#: includes/class-operations.php:459
+#: includes/class-operations.php:513
 msgid "زمان‌بند Action Scheduler در دسترس نیست؛ برای جلوگیری از پردازش سنگین در درخواست عادی، عملیات ایجاد نشد."
 msgstr ""
 
-#: includes/class-operations.php:491
+#: includes/class-operations.php:545
 msgid "ثبت عملیات در پایگاه‌داده ناموفق بود."
 msgstr ""
 
-#: includes/class-operations.php:519
+#: includes/class-operations.php:578
+msgid "ثبت موارد عملیات در پایگاه‌داده ناموفق بود؛ هیچ عملیاتی ایجاد نشد."
+msgstr ""
+
+#: includes/class-operations.php:584
 msgid "عملیات %1$s با %2$d مورد ایجاد شد (%3$d مورد در انتظار اجرا)."
 msgstr ""
 
-#: includes/class-operations.php:539
+#: includes/class-operations.php:604
 msgid "زمان‌بند Action Scheduler در دسترس نیست."
 msgstr ""
 
-#: includes/class-operations.php:547
+#: includes/class-operations.php:612
 msgid "ثبت اکشن پردازش عملیات در زمان‌بند ناموفق بود؛ بازیابی خودکار تلاش خواهد کرد."
 msgstr ""
 
-#: includes/class-operations.php:762
-msgid "محصول یا تنوع پیدا نشد یا حذف شده است."
+#: includes/class-operations.php:839
+msgid "محصول یا اطلاعات این مورد پس از قطع اجرا در دسترس نیست."
 msgstr ""
 
-#: includes/class-operations.php:769
+#: includes/class-operations.php:848
+#: includes/class-operations.php:967
 msgid "مقدار مقصد برای این فیلد معتبر نیست."
 msgstr ""
 
-#: includes/class-operations.php:773
+#: includes/class-operations.php:882
+msgid "ثبت تاریخچه قیمت پس از چند تلاش ناموفق بود؛ تغییر قیمت ذخیره شده و نیازمند بررسی است."
+msgstr ""
+
+#: includes/class-operations.php:896
+#: includes/class-operations.php:989
+msgid "این مورد پس از چند تلاش مکرر پردازش را قطع کرد؛ برای بررسی کنار گذاشته شد."
+msgstr ""
+
+#: includes/class-operations.php:908
+msgid "قیمت این مورد پس از قطع اجرا تغییر کرده و با مقدار قبل یا مقصد یکسان نیست؛ برای جلوگیری از بازنویسی اعمال نشد."
+msgstr ""
+
+#: includes/class-operations.php:959
+msgid "محصول یا تنوع پیدا نشد یا حذف شده است."
+msgstr ""
+
+#: includes/class-operations.php:971
 msgid "قیمت فعلی از زمان ثبت تغییر کرده است؛ برای جلوگیری از حذف تغییرات جدید اعمال نشد."
 msgstr ""
 
-#: includes/class-operations.php:776
+#: includes/class-operations.php:974
 msgid "قیمت از قبل برابر مقدار مقصد است؛ تغییری لازم نیست."
 msgstr ""
 
-#: includes/class-operations.php:781
-#: includes/class-pricing.php:291
-#: includes/class-quick-edit.php:101
+#: includes/class-operations.php:979
+#: includes/class-pricing.php:337
+#: includes/class-quick-edit.php:108
 msgid "قیمت فروش باید کمتر از قیمت عادی باشد."
 msgstr ""
 
-#: includes/class-operations.php:818
-msgid "ثبت تاریخچه قیمت ناموفق بود؛ تغییر قیمت ذخیره شد ولی برای پیگیری نیازمند بررسی است."
+#: includes/class-operations.php:1032
+msgid "ثبت تاریخچه قیمت ناموفق بود؛ در اجرای بعدی دوباره بررسی می‌شود."
 msgstr ""
 
-#: includes/class-operations.php:910
+#: includes/class-operations.php:1089
+msgid "عملیات توسط کاربر لغو شد."
+msgstr ""
+
+#: includes/class-operations.php:1099
+msgid "عملیات لغو شد؛ این مورد اعمال نشد."
+msgstr ""
+
+#: includes/class-operations.php:1106
+msgid "عملیات هنگام اعمال لغو شد؛ قیمت این مورد باید بررسی شود."
+msgstr ""
+
+#: includes/class-operations.php:1121
+msgid "عملیات #%d توسط کاربر لغو شد."
+msgstr ""
+
+#: includes/class-operations.php:1148
+msgid "عملیات #%d به‌طور موقت متوقف شد."
+msgstr ""
+
+#: includes/class-operations.php:1179
+msgid "عملیات #%d از سر گرفته شد."
+msgstr ""
+
+#: includes/class-operations.php:1237
 msgid "عملیات #%1$d پایان یافت (%2$s): اجراشده %3$d، ردشده %4$d، تعارض %5$d، ناموفق %6$d."
 msgstr ""
 
-#: includes/class-operations.php:954
+#: includes/class-operations.php:1281
 msgid "عملیات نیمه‌کاره دوباره زمان‌بندی شد."
 msgstr ""
 
-#: includes/class-operations.php:992
+#: includes/class-operations.php:1319
 msgid "پاک‌سازی داده‌های قدیمی انجام شد: %1$d رویداد و %2$d عملیات قدیمی‌تر از %3$d روز حذف شد؛ تاریخچه قیمت حفظ شد."
 msgstr ""
 
-#: includes/class-operations.php:1131
+#: includes/class-operations.php:1458
 msgid "در حال اجرا"
 msgstr ""
 
-#: includes/class-operations.php:1132
+#: includes/class-operations.php:1459
+msgid "متوقف‌شده"
+msgstr ""
+
+#: includes/class-operations.php:1460
 msgid "متوقف/موقت"
 msgstr ""
 
-#: includes/class-operations.php:1133
+#: includes/class-operations.php:1461
 msgid "تکمیل‌شده"
 msgstr ""
 
-#: includes/class-operations.php:1134
+#: includes/class-operations.php:1462
 msgid "تکمیل نسبی"
 msgstr ""
 
-#: includes/class-operations.php:1136
+#: includes/class-operations.php:1464
 msgid "لغوشده"
 msgstr ""
 
-#: includes/class-operations.php:1147
+#: includes/class-operations.php:1475
 msgid "بازگردانی تاریخچه"
 msgstr ""
 
-#: includes/class-operations.php:1156
+#: includes/class-operations.php:1484
+msgid "در حال اعمال"
+msgstr ""
+
+#: includes/class-operations.php:1485
 msgid "اعمال‌شده"
 msgstr ""
 
-#: includes/class-operations.php:1157
+#: includes/class-operations.php:1486
 msgid "بازگردانده‌شده"
 msgstr ""
 
@@ -1660,88 +1794,112 @@ msgid "درصد واردشده بیش از حد مجاز است."
 msgstr ""
 
 #: includes/class-pricing.php:63
-msgid "مبلغ واردشده بیش از حد مجاز است."
+msgid "درصد کاهش باید کمتر از ۱۰۰ باشد."
 msgstr ""
 
 #: includes/class-pricing.php:66
+msgid "مبلغ واردشده بیش از حد مجاز است."
+msgstr ""
+
+#: includes/class-pricing.php:69
 msgid "روش رند کردن قیمت معتبر نیست."
 msgstr ""
 
-#: includes/class-pricing.php:82
+#: includes/class-pricing.php:85
 msgid "بدون رند کردن"
 msgstr ""
 
-#: includes/class-pricing.php:83
+#: includes/class-pricing.php:86
 msgid "نزدیک‌ترین ۱٬۰۰۰"
 msgstr ""
 
-#: includes/class-pricing.php:84
+#: includes/class-pricing.php:87
 msgid "نزدیک‌ترین ۵٬۰۰۰"
 msgstr ""
 
-#: includes/class-pricing.php:85
+#: includes/class-pricing.php:88
 msgid "نزدیک‌ترین ۱۰٬۰۰۰"
 msgstr ""
 
-#: includes/class-pricing.php:86
+#: includes/class-pricing.php:89
 msgid "نزدیک‌ترین ۱۰۰٬۰۰۰"
 msgstr ""
 
-#: includes/class-pricing.php:87
+#: includes/class-pricing.php:90
 msgid "پایان با ۹۹۹"
 msgstr ""
 
-#: includes/class-pricing.php:88
+#: includes/class-pricing.php:91
 msgid "پایان با ۹"
 msgstr ""
 
-#: includes/class-pricing.php:89
+#: includes/class-pricing.php:92
 msgid "پایان با ۹۰"
 msgstr ""
 
-#: includes/class-pricing.php:132
+#: includes/class-pricing.php:135
 msgid "افزایش درصدی"
 msgstr ""
 
-#: includes/class-pricing.php:133
+#: includes/class-pricing.php:136
 msgid "کاهش درصدی"
 msgstr ""
 
-#: includes/class-pricing.php:134
+#: includes/class-pricing.php:137
 msgid "افزایش مبلغ ثابت"
 msgstr ""
 
-#: includes/class-pricing.php:135
+#: includes/class-pricing.php:138
 msgid "کاهش مبلغ ثابت"
 msgstr ""
 
-#: includes/class-pricing.php:136
+#: includes/class-pricing.php:139
 msgid "تنظیم مقدار ثابت"
 msgstr ""
 
-#: includes/class-pricing.php:145
+#: includes/class-pricing.php:148
 msgid "قاعده نامعتبر"
 msgstr ""
 
-#: includes/class-pricing.php:154
+#: includes/class-pricing.php:157
 msgid "%1$s ← مقدار ثابت %2$s"
 msgstr ""
 
-#: includes/class-pricing.php:158
+#: includes/class-pricing.php:161
 msgid "%1$s: %2$s (%3$s)"
 msgstr ""
 
-#: includes/class-pricing.php:163
+#: includes/class-pricing.php:166
 msgid "%1$s · رند کردن: %2$s"
 msgstr ""
 
-#: includes/class-pricing.php:236
+#: includes/class-pricing.php:239
 msgid "برای این نوع عملیات، قیمت فعلی محصول باید ثبت شده باشد."
 msgstr ""
 
-#: includes/class-pricing.php:253
+#: includes/class-pricing.php:252
+msgid "نتیجه کاهش صفر یا منفی می‌شود؛ مقدار کاهش را کم‌تر کنید."
+msgstr ""
+
 #: includes/class-pricing.php:257
+#: includes/class-pricing.php:261
 msgid "نتیجه محاسبه قیمت معتبر نیست."
+msgstr ""
+
+#: includes/class-pricing.php:266
+msgid "نتیجه کاهش صفر می‌شود؛ مقدار کاهش را تغییر دهید."
+msgstr ""
+
+#: includes/class-pricing.php:269
+msgid "رند کردن، قیمت را به مقدار قبل یا بیشتر برمی‌گرداند؛ روش رند کردن را تغییر دهید."
+msgstr ""
+
+#: includes/class-pricing.php:273
+msgid "رند کردن، قیمت را به مقدار قبل یا کمتر برمی‌گرداند؛ روش رند کردن را تغییر دهید."
+msgstr ""
+
+#: includes/class-pricing.php:343
+msgid "قیمت فروش فعلی از قیمت عادی جدید کمتر نیست؛ ابتدا قیمت فروش را اصلاح یا حذف کنید."
 msgstr ""
 
 #: includes/class-products.php:119
@@ -1760,39 +1918,49 @@ msgstr ""
 msgid "تنوع محصول والد معتبری ندارد."
 msgstr ""
 
-#: includes/class-products.php:488
+#: includes/class-products.php:517
 msgid "محصول #%1$d / تنوع #%2$d"
 msgstr ""
 
-#: includes/class-products.php:490
+#: includes/class-products.php:519
 msgid "محصول #%d"
 msgstr ""
 
-#: includes/class-quick-edit.php:77
+#: includes/class-quick-edit.php:80
 msgid "%s: محصول پیدا نشد یا حذف شده است."
 msgstr ""
 
-#: includes/class-quick-edit.php:97
+#: includes/class-quick-edit.php:99
+#: includes/class-quick-edit.php:102
 msgid "قیمت عادی باید عدد معتبر و نامنفی باشد."
 msgstr ""
 
-#: includes/class-quick-edit.php:99
+#: includes/class-quick-edit.php:104
 msgid "قیمت فروش باید عدد معتبر و نامنفی باشد یا خالی بماند."
 msgstr ""
 
-#: includes/class-quick-edit.php:105
-#: includes/class-quick-edit.php:130
+#: includes/class-quick-edit.php:106
+msgid "برای ثبت قیمت فروش، قیمت عادی باید ثبت شده باشد."
+msgstr ""
+
+#: includes/class-quick-edit.php:112
+#: includes/class-quick-edit.php:136
+#: includes/class-quick-edit.php:150
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: includes/class-quick-edit.php:123
+#: includes/class-quick-edit.php:143
 msgid "قیمت این محصول از زمان بارگذاری صفحه تغییر کرده است؛ برای جلوگیری از بازنویسی، تغییر ذخیره نشد. صفحه را تازه کنید."
 msgstr ""
 
-#: includes/class-quick-edit.php:146
+#: includes/class-quick-edit.php:166
 msgid "%1$s: ذخیره ناموفق بود (%2$s)."
 msgstr ""
 
-#: includes/class-quick-edit.php:168
+#: includes/class-quick-edit.php:198
+msgid "%s: ثبت تاریخچه ناموفق بود؛ تغییر قیمت برگردانده شد."
+msgstr ""
+
+#: includes/class-quick-edit.php:206
 msgid "ویرایش سریع: قیمت %1$d محصول (%2$d فیلد) ذخیره شد."
 msgstr ""

@@ -71,8 +71,11 @@ final class History
             return [];
         }
         $limit = max(1, min(self::MAX_RESTORE_ROWS, $limit));
+        $table = Plugin::table('price_history');
         $ids = $wpdb->get_col($wpdb->prepare(
-            'SELECT id FROM ' . Plugin::table('price_history') . ' WHERE operation_id = %d ORDER BY id DESC LIMIT %d',
+            "SELECT h.id FROM {$table} h WHERE h.operation_id = %d
+             AND NOT EXISTS (SELECT 1 FROM {$table} r WHERE r.restore_of_id = h.id)
+             ORDER BY h.id DESC LIMIT %d",
             $operationId,
             $limit
         )) ?: [];

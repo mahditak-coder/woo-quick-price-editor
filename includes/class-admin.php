@@ -18,14 +18,22 @@ final class Admin
     public const CAP_PRICING = 'wcqpe_manage_pricing';
     public const CAP_RESTORE = 'wcqpe_restore_prices';
     public const NONCE = '_wcqpe_nonce';
-    public const PAGES = [
-        'wcqpe' => ['داشبورد قیمت', 'wcqpe_manage_pricing'],
-        'wcqpe-quick' => ['ویرایش سریع قیمت', 'wcqpe_manage_pricing'],
-        'wcqpe-bulk' => ['قیمت‌گذاری گروهی', 'wcqpe_manage_pricing'],
-        'wcqpe-import' => ['ورود و خروج CSV', 'wcqpe_manage_pricing'],
-        'wcqpe-history' => ['تاریخچه قیمت', 'wcqpe_manage_pricing'],
-        'wcqpe-reports' => ['گزارش عملیات', 'wcqpe_manage_pricing'],
-    ];
+    /**
+     * Admin pages with translated titles and required capabilities.
+     *
+     * @return array<string, array{0:string, 1:string}>
+     */
+    public static function pages(): array
+    {
+        return [
+            'wcqpe' => [__('داشبورد قیمت', 'woo-quick-price-editor'), 'wcqpe_manage_pricing'],
+            'wcqpe-quick' => [__('ویرایش سریع قیمت', 'woo-quick-price-editor'), 'wcqpe_manage_pricing'],
+            'wcqpe-bulk' => [__('قیمت‌گذاری گروهی', 'woo-quick-price-editor'), 'wcqpe_manage_pricing'],
+            'wcqpe-import' => [__('ورود و خروج CSV', 'woo-quick-price-editor'), 'wcqpe_manage_pricing'],
+            'wcqpe-history' => [__('تاریخچه قیمت', 'woo-quick-price-editor'), 'wcqpe_manage_pricing'],
+            'wcqpe-reports' => [__('گزارش عملیات', 'woo-quick-price-editor'), 'wcqpe_manage_pricing'],
+        ];
+    }
 
     public static function register(): void
     {
@@ -41,7 +49,8 @@ final class Admin
 
     public static function menu(): void
     {
-        $main = self::PAGES['wcqpe'];
+        $pages = self::pages();
+        $main = $pages['wcqpe'];
         add_menu_page(
             $main[0],
             __('ویرایشگر قیمت', 'woo-quick-price-editor'),
@@ -51,7 +60,7 @@ final class Admin
             'dashicons-tag',
             56
         );
-        foreach (self::PAGES as $slug => [$title, $cap]) {
+        foreach ($pages as $slug => [$title, $cap]) {
             if ($slug === 'wcqpe') {
                 continue;
             }
@@ -407,6 +416,28 @@ final class Admin
     }
 
     /**
+     * Maximum allowed effective price decrease for the current user, or null
+     * for unlimited/administrators.
+     */
+    public static function decreaseCap(): ?float
+    {
+        if (current_user_can(self::CAP_RESTORE)) {
+            return null;
+        }
+        $cap = (float) get_option(Install::OPTION_MAX_PERCENT, '0');
+        return $cap > 0 ? $cap : null;
+    }
+
+    public static function capMessage(float $cap): string
+    {
+        return sprintf(
+            /* translators: %s: allowed percent value. */
+            __('سقف کاهش قیمت مجاز برای نقش شما %s٪ است؛ برای این تغییر با مدیر فروشگاه هماهنگ کنید.', 'woo-quick-price-editor'),
+            rtrim(rtrim(number_format($cap, 2, '.', ''), '0'), '.')
+        );
+    }
+
+    /**
      * Returns an error message when the current user may not apply the
      * requested percent decrease (cap configured in settings; administrators
      * with the restore capability are never capped).
@@ -415,21 +446,17 @@ final class Admin
      */
     public static function percentCapError(array $ruleInput): ?string
     {
-        if (current_user_can(self::CAP_RESTORE)) {
+        $cap = self::decreaseCap();
+        if ($cap === null) {
             return null;
         }
         $mode = isset($ruleInput['mode']) && is_scalar($ruleInput['mode']) ? (string) $ruleInput['mode'] : '';
         if ($mode !== 'percent_decrease') {
             return null;
         }
-        $cap = (float) get_option(Install::OPTION_MAX_PERCENT, '0');
         $amount = isset($ruleInput['amount']) && is_scalar($ruleInput['amount']) ? (float) $ruleInput['amount'] : 0.0;
-        if ($cap > 0 && $amount > $cap) {
-            return sprintf(
-                /* translators: %s: allowed percent value. */
-                __('سقف کاهش درصدی مجاز برای نقش شما %s٪ است؛ برای این تغییر با مدیر فروشگاه هماهنگ کنید.', 'woo-quick-price-editor'),
-                rtrim(rtrim(number_format($cap, 2, '.', ''), '0'), '.')
-            );
+        if ($amount > $cap) {
+            return self::capMessage($cap);
         }
         return null;
     }

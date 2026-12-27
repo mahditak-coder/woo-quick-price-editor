@@ -1,4 +1,4 @@
-# Security — WooCommerce Quick Price Editor
+# Security — Quick Price Editor for WooCommerce
 
 ## Access control
 

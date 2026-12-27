@@ -1,6 +1,27 @@
 # Changelog
 
-All notable changes to WooCommerce Quick Price Editor are documented here.
+All notable changes to Quick Price Editor for WooCommerce are documented here.
+
+## [1.1.0] - 2026-12-27
+
+Security and reliability audit fixes.
+
+### Fixed
+
+- Filter-based select-all now keeps the search term; bulk preview shows total count, min/max new price and paginates rows.
+- Quick editor rejects invalid sale price text, keeps an untouched empty sale field as empty (so it never clears a sale added elsewhere), handles rows with no price, submits only changed rows and shows scheduled sale windows.
+- Restore accepts an empty old sale price (removes the sale price), validates regular and sale restore together, and skips history rows that were already restored in one-click restore.
+- Pricing rejects percent decreases >= 100%, zero results, direction-reversing rounding and a regular price below the current sale price.
+- Decrease cap applies to the effective final decrease for all methods.
+- Operation items are marked applying before saving and reconciled after a crash with an attempt cap; progress is counted once per chunk; creation is all-or-nothing.
+- Operations can be paused, resumed and canceled from the report page.
+- Action Scheduler recurring actions are scheduled on `action_scheduler_init`.
+- CSV exports include a UTF-8 BOM; comma decimals follow the store separator; import matches the 10,000-row export limit.
+- SKU filter search finds variation and numeric SKUs.
+
+### Changed
+
+- Renamed to Quick Price Editor for WooCommerce; added `Requires Plugins: woocommerce`; tested up to WooCommerce 11.4; admin page titles are translatable; POT copyright matches the author.
 
 ## [1.0.0] - 2026-12-27
 

@@ -21,15 +21,18 @@ final class Operations
     public const LEASE_SECONDS = 120;
     public const STALE_SECONDS = 180;
     public const DEFAULT_CHUNK = 20;
+    public const MAX_APPLY_ATTEMPTS = 5;
+    public const ITEM_STATUSES = ['pending', 'applying', 'applied', 'restored', 'skipped', 'conflict', 'failed'];
 
     /**
      * Builds a complete bulk pricing plan (no writes).
      *
      * @param array<int, mixed> $productIds
      * @param array<string, mixed> $ruleInput
+     * @param float|null $maxDecreasePercent Effective decrease cap for the current user, or null.
      * @return array{ok:bool, rule?:array{field:string,mode:string,amount:float}, items?:array<int,array<string,mixed>>, skipped?:array<int,array{id:int,reason:string}>, error?:string}
      */
-    public static function buildBulkPlan(array $productIds, array $ruleInput): array
+    public static function buildBulkPlan(array $productIds, array $ruleInput, ?float $maxDecreasePercent = null): array
     {
         $ruleResult = Pricing::normalizeRule($ruleInput);
         if (empty($ruleResult['ok'])) {
@@ -76,6 +79,11 @@ final class Operations
                 $items[] = self::planItem($productId, $variationId, $rule['field'], $snapshot, null, 'skipped', (string) ($computed['error'] ?? __('محاسبه قیمت ناموفق بود.', 'woo-quick-price-editor')));
                 continue;
             }
+            if ($maxDecreasePercent !== null && $maxDecreasePercent > 0
+                && Pricing::exceedsDecreaseCap($snapshot[$rule['field']] ?? '', (string) $computed['to'], $maxDecreasePercent, $decimals)) {
+                $items[] = self::planItem($productId, $variationId, $rule['field'], $snapshot, null, 'skipped', Admin::capMessage($maxDecreasePercent));
+                continue;
+            }
             if (empty($computed['changed'])) {
                 $items[] = self::planItem($productId, $variationId, $rule['field'], $snapshot, null, 'skipped', __('قیمت تغییر نمی‌کند.', 'woo-quick-price-editor'));
                 continue;
@@ -87,8 +95,7 @@ final class Operations
                 $items[] = self::planItem($productId, $variationId, $rule['field'], $snapshot, $after, 'conflict', $conflict);
                 continue;
             }
-            $clampNote = !empty($computed['clamped']) ? __('قیمت پس از محاسبه به صفر محدود شد؛ پیش از اعمال بررسی کنید.', 'woo-quick-price-editor') : '';
-            $items[] = self::planItem($productId, $variationId, $rule['field'], $snapshot, $after, 'pending', $clampNote);
+            $items[] = self::planItem($productId, $variationId, $rule['field'], $snapshot, $after, 'pending', '');
         }
         return ['ok' => true, 'rule' => $rule, 'items' => $items, 'skipped' => $expanded['skipped']];
     }
@@ -178,6 +185,10 @@ final class Operations
     /**
      * Builds a restore plan for selected history rows (no writes).
      *
+     * Empty old sale price restores to "no sale price". When both regular and
+     * sale price of one product are restored together, they are validated
+     * against the combined planned snapshot so a simultaneous decrease works.
+     *
      * @param array<int, mixed> $historyIds
      * @return array{ok:bool, items?:array<int,array<string,mixed>>, notes?:array<int,string>, error?:string}
      */
@@ -201,7 +212,8 @@ final class Operations
             )];
         }
         $decimals = Products::priceDecimals();
-        $items = [];
+        $terminal = [];
+        $pendingGroups = [];
         $notes = [];
         $seen = [];
         foreach ($ids as $id) {
@@ -225,7 +237,8 @@ final class Operations
                 );
                 continue;
             }
-            $key = $productId . ':' . $variationId . ':' . $field;
+            $targetKey = $productId . ':' . $variationId;
+            $key = $targetKey . ':' . $field;
             if (isset($seen[$key])) {
                 $notes[] = sprintf(
                     /* translators: %d: history row ID. */
@@ -244,7 +257,7 @@ final class Operations
                 'history_id' => (int) $row->id,
             ];
             if ($snapshot === null) {
-                $items[] = array_merge($base, [
+                $terminal[] = array_merge($base, [
                     'before' => null,
                     'after' => null,
                     'item_status' => 'failed',
@@ -253,9 +266,19 @@ final class Operations
                 continue;
             }
             $expected = Pricing::normalizePrice($row->new_value, $decimals);
-            $restoreTo = Pricing::normalizePrice($row->old_value, $decimals);
-            if ($restoreTo === '') {
-                $items[] = array_merge($base, [
+            $oldRaw = (string) $row->old_value;
+            $restoreTo = $oldRaw === '' ? '' : Pricing::normalizePrice($oldRaw, $decimals);
+            if ($oldRaw !== '' && $restoreTo === '') {
+                $terminal[] = array_merge($base, [
+                    'before' => $snapshot,
+                    'after' => null,
+                    'item_status' => 'skipped',
+                    'error' => __('مقدار قبلی برای بازگردانی معتبر نیست.', 'woo-quick-price-editor'),
+                ]);
+                continue;
+            }
+            if ($field === 'regular_price' && $restoreTo === '') {
+                $terminal[] = array_merge($base, [
                     'before' => $snapshot,
                     'after' => null,
                     'item_status' => 'skipped',
@@ -264,7 +287,7 @@ final class Operations
                 continue;
             }
             if (!Pricing::sameValue($snapshot[$field], $expected, $decimals)) {
-                $items[] = array_merge($base, [
+                $terminal[] = array_merge($base, [
                     'before' => $snapshot,
                     'after' => null,
                     'item_status' => 'conflict',
@@ -272,20 +295,8 @@ final class Operations
                 ]);
                 continue;
             }
-            if ($field === 'sale_price' && $restoreTo !== '') {
-                $regular = $snapshot['regular_price'];
-                if ($regular !== '' && (float) $regular > 0 && (float) $restoreTo > 0 && (float) $restoreTo >= (float) $regular) {
-                    $items[] = array_merge($base, [
-                        'before' => $snapshot,
-                        'after' => null,
-                        'item_status' => 'skipped',
-                        'error' => __('مقدار قبلی قیمت فروش با قیمت عادی فعلی سازگار نیست.', 'woo-quick-price-editor'),
-                    ]);
-                    continue;
-                }
-            }
             if (Pricing::sameValue($snapshot[$field], $restoreTo, $decimals)) {
-                $items[] = array_merge($base, [
+                $terminal[] = array_merge($base, [
                     'before' => $snapshot,
                     'after' => $snapshot,
                     'item_status' => 'skipped',
@@ -295,7 +306,7 @@ final class Operations
             }
             $conflict = self::conflictForTarget($productId, $variationId, 0, 'restore');
             if ($conflict !== null) {
-                $items[] = array_merge($base, [
+                $terminal[] = array_merge($base, [
                     'before' => $snapshot,
                     'after' => null,
                     'item_status' => 'conflict',
@@ -307,13 +318,56 @@ final class Operations
             $before[$field] = $expected;
             $after = $snapshot;
             $after[$field] = $restoreTo;
-            $items[] = array_merge($base, [
+            $pendingGroups[$targetKey][$field] = array_merge($base, [
                 'before' => $before,
                 'after' => $after,
                 'item_status' => 'pending',
                 'error' => '',
             ]);
         }
+        $pending = [];
+        foreach ($pendingGroups as $group) {
+            $first = reset($group);
+            $currentSnapshot = is_array($first['before'] ?? null) ? $first['before'] : [];
+            if (isset($group['regular_price'], $group['sale_price'])) {
+                $plannedRegular = (string) $group['regular_price']['after']['regular_price'];
+                $plannedSale = (string) $group['sale_price']['after']['sale_price'];
+                if ($plannedSale !== '' && (float) $plannedSale >= (float) $plannedRegular) {
+                    $group['sale_price']['item_status'] = 'skipped';
+                    $group['sale_price']['after'] = null;
+                    $group['sale_price']['error'] = __('مقدار قبلی قیمت فروش با قیمت عادی ناسازگار است.', 'woo-quick-price-editor');
+                    $currentSale = (string) ($currentSnapshot['sale_price'] ?? '');
+                    if ($currentSale !== '' && (float) $currentSale >= (float) $plannedRegular) {
+                        $group['regular_price']['item_status'] = 'skipped';
+                        $group['regular_price']['after'] = null;
+                        $group['regular_price']['error'] = __('قیمت فروش فعلی با قیمت عادی جدید سازگار نیست.', 'woo-quick-price-editor');
+                    }
+                }
+            } elseif (isset($group['sale_price'])) {
+                $plannedRegular = (string) ($currentSnapshot['regular_price'] ?? '');
+                $plannedSale = (string) $group['sale_price']['after']['sale_price'];
+                if ($plannedSale !== '' && ($plannedRegular === '' || (float) $plannedSale >= (float) $plannedRegular)) {
+                    $group['sale_price']['item_status'] = 'skipped';
+                    $group['sale_price']['after'] = null;
+                    $group['sale_price']['error'] = __('مقدار قبلی قیمت فروش با قیمت عادی فعلی سازگار نیست.', 'woo-quick-price-editor');
+                }
+            } elseif (isset($group['regular_price'])) {
+                $currentSale = (string) ($currentSnapshot['sale_price'] ?? '');
+                $plannedRegular = (string) $group['regular_price']['after']['regular_price'];
+                if ($currentSale !== '' && $plannedRegular !== '' && (float) $currentSale >= (float) $plannedRegular) {
+                    $group['regular_price']['item_status'] = 'skipped';
+                    $group['regular_price']['after'] = null;
+                    $group['regular_price']['error'] = __('قیمت فروش فعلی با قیمت عادی جدید سازگار نیست.', 'woo-quick-price-editor');
+                }
+            }
+            if (isset($group['regular_price'])) {
+                $pending[] = $group['regular_price'];
+            }
+            if (isset($group['sale_price'])) {
+                $pending[] = $group['sale_price'];
+            }
+        }
+        $items = array_merge($pending, $terminal);
         if ($items === []) {
             return ['ok' => false, 'error' => __('هیچ ردیف قابل بازگردانی پیدا نشد.', 'woo-quick-price-editor'), 'notes' => $notes];
         }
@@ -365,7 +419,7 @@ final class Operations
         $opItems = Plugin::table('operation_items');
         $operations = Plugin::table('operations');
         $sql = "SELECT o.id FROM {$opItems} oi INNER JOIN {$operations} o ON o.id = oi.operation_id
-                WHERE oi.product_id = %d AND oi.variation_id = %d AND oi.item_status = 'pending'
+                WHERE oi.product_id = %d AND oi.variation_id = %d AND oi.item_status IN ('pending','applying')
                 AND o.status IN ('pending','running') AND o.id <> %d
                 AND o.type IN ('bulk_price','import','restore')
                 ORDER BY o.id DESC LIMIT 1";
@@ -492,8 +546,9 @@ final class Operations
         }
         $operationId = (int) $wpdb->insert_id;
         $itemsTable = Plugin::table('operation_items');
+        $insertError = '';
         foreach ($prepared as $row) {
-            $wpdb->insert(
+            $itemInserted = $wpdb->insert(
                 $itemsTable,
                 [
                     'operation_id' => $operationId,
@@ -511,6 +566,16 @@ final class Operations
                 ],
                 ['%d', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s']
             );
+            if ($itemInserted === false) {
+                $insertError = self::cleanError((string) $wpdb->last_error);
+                break;
+            }
+        }
+        if ($insertError !== '') {
+            // Never leave a half-created operation behind; clean up what was inserted.
+            $wpdb->delete($itemsTable, ['operation_id' => $operationId], ['%d']);
+            $wpdb->delete($operations, ['id' => $operationId], ['%d']);
+            return ['ok' => false, 'error' => __('ثبت موارد عملیات در پایگاه‌داده ناموفق بود؛ هیچ عملیاتی ایجاد نشد.', 'woo-quick-price-editor')];
         }
         Events::log(
             'operation_created',
@@ -626,6 +691,10 @@ final class Operations
         $limit = (int) apply_filters('wcqpe_operation_chunk_size', $limit, $operationId, $operation);
         $limit = max(1, min(100, $limit));
         $itemsTable = Plugin::table('operation_items');
+
+        // Complete or reset items whose previous process died between saving the price and writing history.
+        $reconciled = self::reconcileApplying($operation, $limit);
+
         $items = $wpdb->get_results($wpdb->prepare(
             "SELECT * FROM {$itemsTable}
              WHERE operation_id = %d AND item_status = 'pending' AND id > %d
@@ -646,12 +715,14 @@ final class Operations
             }
             $processedCount++;
             $lastCursor = (int) $item->id;
+        }
+        if ($processedCount > 0 || $reconciled > 0) {
             $counts = self::counts($operationId);
             $wpdb->update(
                 $operations,
                 [
                     'cursor' => $lastCursor,
-                    'processed' => (int) array_sum($counts) - (int) ($counts['pending'] ?? 0),
+                    'processed' => (int) $counts['total'] - (int) ($counts['pending'] ?? 0),
                     'failed' => (int) ($counts['failed'] ?? 0) + (int) ($counts['conflict'] ?? 0),
                     'updated_at' => Plugin::nowUtc(),
                 ],
@@ -674,7 +745,7 @@ final class Operations
                 'status' => $final ? (string) $final->status : '',
             ];
         }
-        if ($processedCount > 0 || $deferred) {
+        if ($processedCount > 0 || $reconciled > 0 || $deferred) {
             self::scheduleNextChunk($operationId);
         }
         return [
@@ -710,7 +781,9 @@ final class Operations
         $counts = ['pending' => 0, 'applied' => 0, 'restored' => 0, 'skipped' => 0, 'conflict' => 0, 'failed' => 0];
         foreach ($rows as $row) {
             $status = (string) $row->item_status;
-            if (isset($counts[$status])) {
+            if ($status === 'applying') {
+                $counts['pending'] += (int) $row->total;
+            } elseif (isset($counts[$status])) {
                 $counts[$status] = (int) $row->total;
             }
         }
@@ -722,9 +795,133 @@ final class Operations
     {
         global $wpdb;
         return (int) ($wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM " . Plugin::table('operation_items') . " WHERE operation_id = %d AND item_status = 'pending'",
+            "SELECT COUNT(*) FROM " . Plugin::table('operation_items') . " WHERE operation_id = %d AND item_status IN ('pending','applying')",
             $operationId
         )) ?: 0);
+    }
+
+    /**
+     * Resolves items left in `applying` state by an interrupted process: if the
+     * live price already equals the target, the missing history row is written;
+     * if the price still equals the before value, the item goes back to pending.
+     *
+     * @param object $operation
+     */
+    private static function reconcileApplying(object $operation, int $limit): int
+    {
+        global $wpdb;
+        $operationId = (int) $operation->id;
+        $type = (string) $operation->type;
+        $params = self::decodeParams((string) ($operation->params_json ?? ''));
+        $actorId = isset($params['actor_id']) ? (int) $params['actor_id'] : (int) $operation->created_by;
+        $itemsTable = Plugin::table('operation_items');
+        $items = $wpdb->get_results($wpdb->prepare(
+            "SELECT * FROM {$itemsTable} WHERE operation_id = %d AND item_status = 'applying' ORDER BY id ASC LIMIT %d",
+            $operationId,
+            $limit
+        )) ?: [];
+        $resolved = 0;
+        foreach ($items as $item) {
+            $productId = (int) $item->product_id;
+            $variationId = (int) $item->variation_id;
+            $field = (string) $item->field;
+            $lockName = 'wcqpe_' . substr(md5('lock|' . $productId . '|' . $variationId), 0, 40);
+            $locked = (string) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, %d)', $lockName, 5));
+            if ($locked !== '1') {
+                continue;
+            }
+            try {
+                $decimals = Products::priceDecimals();
+                $before = self::decodeSnapshot($item->before_json ?? null);
+                $after = self::decodeSnapshot($item->after_json ?? null);
+                $product = Products::load($productId, $variationId);
+                if ($before === null || $after === null || !$product instanceof \WC_Product) {
+                    self::finishItem($operation, $item, 'failed', __('محصول یا اطلاعات این مورد پس از قطع اجرا در دسترس نیست.', 'woo-quick-price-editor'));
+                    $resolved++;
+                    continue;
+                }
+                $current = Products::snapshot($product, $decimals);
+                $expected = (string) ($before[$field] ?? '');
+                $rawTarget = (string) ($after[$field] ?? '');
+                $target = ($field === 'sale_price' && $rawTarget === '') ? '' : Pricing::normalizePrice($rawTarget, $decimals);
+                if ($field !== 'sale_price' && $target === '') {
+                    self::finishItem($operation, $item, 'failed', __('مقدار مقصد برای این فیلد معتبر نیست.', 'woo-quick-price-editor'));
+                    $resolved++;
+                    continue;
+                }
+                $currentValue = (string) ($current[$field] ?? '');
+                if (Pricing::sameValue($currentValue, $target, $decimals)) {
+                    // The price reached the target before the crash; make sure history exists.
+                    $historyTable = Plugin::table('price_history');
+                    $exists = (int) $wpdb->get_var($wpdb->prepare(
+                        "SELECT id FROM {$historyTable} WHERE operation_id = %d AND product_id = %d AND variation_id = %d AND field = %s AND new_value = %s LIMIT 1",
+                        $operationId,
+                        $productId,
+                        $variationId,
+                        $field,
+                        $target
+                    ));
+                    if ($exists <= 0) {
+                        $historyData = [
+                            'operation_id' => $operationId,
+                            'product_id' => $productId,
+                            'variation_id' => $variationId,
+                            'field' => $field,
+                            'old_value' => $expected !== '' ? Pricing::normalizePrice($expected, $decimals) : '',
+                            'new_value' => $target,
+                            'changed_at' => Plugin::nowUtc(),
+                            'actor_id' => $actorId,
+                            'source' => self::sourceForType($type),
+                        ];
+                        if ($type === 'restore' && isset($item->restore_of_id) && (int) $item->restore_of_id > 0) {
+                            $historyData['restore_of_id'] = (int) $item->restore_of_id;
+                        }
+                        $historyId = History::log($historyData);
+                        if ($historyId <= 0) {
+                            if ((int) ($item->attempts ?? 0) >= self::MAX_APPLY_ATTEMPTS) {
+                                self::finishItem($operation, $item, 'failed', __('ثبت تاریخچه قیمت پس از چند تلاش ناموفق بود؛ تغییر قیمت ذخیره شده و نیازمند بررسی است.', 'woo-quick-price-editor'));
+                            }
+                            $resolved++;
+                            continue;
+                        }
+                    }
+                    $status = $type === 'restore' ? 'restored' : 'applied';
+                    self::finishItem($operation, $item, $status, '');
+                    $resolved++;
+                    continue;
+                }
+                if (Pricing::sameValue($currentValue, $expected, $decimals)) {
+                    // Price was never saved; let normal processing retry it (bounded by attempts).
+                    if ((int) ($item->attempts ?? 0) >= self::MAX_APPLY_ATTEMPTS) {
+                        self::finishItem($operation, $item, 'failed', __('این مورد پس از چند تلاش مکرر پردازش را قطع کرد؛ برای بررسی کنار گذاشته شد.', 'woo-quick-price-editor'));
+                    } else {
+                        $wpdb->update($itemsTable, ['item_status' => 'pending', 'error' => null], ['id' => (int) $item->id, 'operation_id' => $operationId], ['%s', '%s'], ['%d', '%d']);
+                        $wpdb->query($wpdb->prepare(
+                            'UPDATE ' . Plugin::table('operations') . ' SET cursor = LEAST(cursor, %d) WHERE id = %d',
+                            max(0, (int) $item->id - 1),
+                            $operationId
+                        ));
+                    }
+                    $resolved++;
+                    continue;
+                }
+                self::finishItem($operation, $item, 'conflict', __('قیمت این مورد پس از قطع اجرا تغییر کرده و با مقدار قبل یا مقصد یکسان نیست؛ برای جلوگیری از بازنویسی اعمال نشد.', 'woo-quick-price-editor'));
+                $resolved++;
+            } finally {
+                $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lockName));
+            }
+        }
+        return $resolved;
+    }
+
+    private static function sourceForType(string $type): string
+    {
+        return match ($type) {
+            'bulk_price' => 'bulk',
+            'import' => 'import',
+            'restore' => 'restore',
+            default => 'bulk',
+        };
     }
 
     /**
@@ -764,22 +961,44 @@ final class Operations
             $decimals = Products::priceDecimals();
             $current = Products::snapshot($product, $decimals);
             $expected = $before[$field] ?? '';
-            $target = $after[$field] ?? '';
-            if ($target === '' || Pricing::normalizePrice($target, $decimals) === '') {
+            $rawTarget = $after[$field] ?? '';
+            $clearSale = $field === 'sale_price' && $rawTarget === '';
+            if (!$clearSale && ($rawTarget === '' || Pricing::normalizePrice($rawTarget, $decimals) === '')) {
                 return self::finishItem($operation, $item, 'failed', __('مقدار مقصد برای این فیلد معتبر نیست.', 'woo-quick-price-editor'));
             }
-            $target = Pricing::normalizePrice($target, $decimals);
+            $target = $clearSale ? '' : Pricing::normalizePrice($rawTarget, $decimals);
             if (!Pricing::sameValue($current[$field] ?? '', $expected, $decimals)) {
                 return self::finishItem($operation, $item, 'conflict', __('قیمت فعلی از زمان ثبت تغییر کرده است؛ برای جلوگیری از حذف تغییرات جدید اعمال نشد.', 'woo-quick-price-editor'));
             }
             if (Pricing::sameValue($current[$field] ?? '', $target, $decimals)) {
                 return self::finishItem($operation, $item, 'skipped', __('قیمت از قبل برابر مقدار مقصد است؛ تغییری لازم نیست.', 'woo-quick-price-editor'));
             }
-            if ($field === 'sale_price') {
+            if ($field === 'sale_price' && $target !== '') {
                 $regular = (string) ($current['regular_price'] ?? '');
-                if ($regular !== '' && (float) $regular > 0 && (float) $target > 0 && (float) $target >= (float) $regular) {
+                if ($regular === '' || (float) $target >= (float) $regular) {
                     return self::finishItem($operation, $item, 'skipped', __('قیمت فروش باید کمتر از قیمت عادی باشد.', 'woo-quick-price-editor'));
                 }
+            }
+            if ($field === 'regular_price' && $target !== '') {
+                $sale = (string) ($current['sale_price'] ?? '');
+                if ($sale !== '' && (float) $sale >= (float) $target) {
+                    return self::finishItem($operation, $item, 'skipped', __('قیمت فروش فعلی با قیمت عادی جدید سازگار نیست.', 'woo-quick-price-editor'));
+                }
+            }
+            if ((int) ($item->attempts ?? 0) >= self::MAX_APPLY_ATTEMPTS) {
+                return self::finishItem($operation, $item, 'failed', __('این مورد پس از چند تلاش مکرر پردازش را قطع کرد؛ برای بررسی کنار گذاشته شد.', 'woo-quick-price-editor'));
+            }
+            // Mark as applying before touching the product so a crash can be reconciled.
+            $itemsTable = Plugin::table('operation_items');
+            $marked = $wpdb->update(
+                $itemsTable,
+                ['item_status' => 'applying', 'attempts' => (int) ($item->attempts ?? 0) + 1, 'error' => null],
+                ['id' => $itemId, 'operation_id' => $operationId, 'item_status' => 'pending'],
+                ['%s', '%d', '%s'],
+                ['%d', '%d', '%s']
+            );
+            if (!$marked) {
+                return ['status' => 'defer'];
             }
             try {
                 if ($field === 'regular_price') {
@@ -793,12 +1012,6 @@ final class Operations
             }
 
             $oldValue = (string) ($current[$field] ?? '');
-            $source = match ($type) {
-                'bulk_price' => 'bulk',
-                'import' => 'import',
-                'restore' => 'restore',
-                default => 'bulk',
-            };
             $historyData = [
                 'operation_id' => $operationId,
                 'product_id' => $productId,
@@ -808,14 +1021,16 @@ final class Operations
                 'new_value' => $target,
                 'changed_at' => Plugin::nowUtc(),
                 'actor_id' => $actorId,
-                'source' => $source,
+                'source' => self::sourceForType($type),
             ];
             if ($type === 'restore' && isset($item->restore_of_id) && (int) $item->restore_of_id > 0) {
                 $historyData['restore_of_id'] = (int) $item->restore_of_id;
             }
             $historyId = History::log($historyData);
             if ($historyId <= 0) {
-                return self::finishItem($operation, $item, 'failed', __('ثبت تاریخچه قیمت ناموفق بود؛ تغییر قیمت ذخیره شد ولی برای پیگیری نیازمند بررسی است.', 'woo-quick-price-editor'));
+                // Keep the item in `applying`; the next chunk/recovery completes the history row.
+                $wpdb->update($itemsTable, ['error' => __('ثبت تاریخچه قیمت ناموفق بود؛ در اجرای بعدی دوباره بررسی می‌شود.', 'woo-quick-price-editor')], ['id' => $itemId, 'operation_id' => $operationId], ['%s'], ['%d', '%d']);
+                return ['status' => 'applying', 'error' => 'history_failed'];
             }
             $resultStatus = $type === 'restore' ? 'restored' : 'applied';
             return self::finishItem($operation, $item, $resultStatus, '');
@@ -853,6 +1068,118 @@ final class Operations
             ['%d', '%d']
         );
         return ['status' => $status, 'error' => $cleanError];
+    }
+
+    /**
+     * Cancels an active or paused operation: pending items are skipped and no
+     * further chunks are processed.
+     */
+    public static function cancel(int $operationId): bool
+    {
+        global $wpdb;
+        $operation = self::get($operationId);
+        if (!$operation || !in_array((string) $operation->status, ['pending', 'running', 'paused'], true)) {
+            return false;
+        }
+        $now = Plugin::nowUtc();
+        $operations = Plugin::table('operations');
+        $items = Plugin::table('operation_items');
+        $updated = $wpdb->update(
+            $operations,
+            ['status' => 'canceled', 'finished_at' => $now, 'lease_owner' => '', 'lease_expires_at' => null, 'updated_at' => $now, 'error' => __('عملیات توسط کاربر لغو شد.', 'woo-quick-price-editor')],
+            ['id' => $operationId],
+            ['%s', '%s', '%s', '%s', '%s', '%s'],
+            ['%d']
+        );
+        if (!$updated) {
+            return false;
+        }
+        $wpdb->update(
+            $items,
+            ['item_status' => 'skipped', 'error' => __('عملیات لغو شد؛ این مورد اعمال نشد.', 'woo-quick-price-editor')],
+            ['operation_id' => $operationId, 'item_status' => 'pending'],
+            ['%s', '%s'],
+            ['%d', '%s']
+        );
+        $wpdb->update(
+            $items,
+            ['item_status' => 'skipped', 'error' => __('عملیات هنگام اعمال لغو شد؛ قیمت این مورد باید بررسی شود.', 'woo-quick-price-editor')],
+            ['operation_id' => $operationId, 'item_status' => 'applying'],
+            ['%s', '%s'],
+            ['%d', '%s']
+        );
+        $counts = self::counts($operationId);
+        $wpdb->update(
+            $operations,
+            ['processed' => (int) $counts['total'] - (int) $counts['pending'], 'failed' => (int) $counts['failed'] + (int) $counts['conflict'], 'updated_at' => Plugin::nowUtc()],
+            ['id' => $operationId],
+            ['%d', '%d', '%s'],
+            ['%d']
+        );
+        Events::log('operation_canceled', sprintf(
+            /* translators: %d: operation ID. */
+            __('عملیات #%d توسط کاربر لغو شد.', 'woo-quick-price-editor'),
+            $operationId
+        ), ['counts' => $counts], $operationId, 'warning');
+        return true;
+    }
+
+    /**
+     * Pauses an active operation after the current chunk.
+     */
+    public static function pause(int $operationId): bool
+    {
+        global $wpdb;
+        $operation = self::get($operationId);
+        if (!$operation || !in_array((string) $operation->status, ['pending', 'running'], true)) {
+            return false;
+        }
+        $now = Plugin::nowUtc();
+        $updated = $wpdb->update(
+            Plugin::table('operations'),
+            ['status' => 'paused', 'lease_owner' => '', 'lease_expires_at' => null, 'updated_at' => $now],
+            ['id' => $operationId],
+            ['%s', '%s', '%s', '%s'],
+            ['%d']
+        );
+        if ($updated) {
+            Events::log('operation_paused', sprintf(
+                /* translators: %d: operation ID. */
+                __('عملیات #%d به‌طور موقت متوقف شد.', 'woo-quick-price-editor'),
+                $operationId
+            ), [], $operationId, 'info');
+        }
+        return (bool) $updated;
+    }
+
+    /**
+     * Resumes a paused operation.
+     */
+    public static function resume(int $operationId): bool
+    {
+        global $wpdb;
+        $operation = self::get($operationId);
+        if (!$operation || (string) $operation->status !== 'paused') {
+            return false;
+        }
+        $now = Plugin::nowUtc();
+        $updated = $wpdb->update(
+            Plugin::table('operations'),
+            ['status' => 'pending', 'updated_at' => $now],
+            ['id' => $operationId],
+            ['%s', '%s'],
+            ['%d']
+        );
+        if (!$updated) {
+            return false;
+        }
+        self::scheduleOperation($operationId);
+        Events::log('operation_resumed', sprintf(
+            /* translators: %d: operation ID. */
+            __('عملیات #%d از سر گرفته شد.', 'woo-quick-price-editor'),
+            $operationId
+        ), [], $operationId, 'info');
+        return true;
     }
 
     /**
@@ -1014,7 +1341,7 @@ final class Operations
         global $wpdb;
         $limit = max(1, min(1000, $limit));
         $table = Plugin::table('operation_items');
-        if ($status !== '' && in_array($status, ['pending', 'applied', 'restored', 'skipped', 'conflict', 'failed'], true)) {
+        if ($status !== '' && in_array($status, self::ITEM_STATUSES, true)) {
             return $wpdb->get_results($wpdb->prepare(
                 "SELECT * FROM {$table} WHERE operation_id = %d AND item_status = %s ORDER BY id ASC LIMIT %d",
                 $operationId,
@@ -1129,6 +1456,7 @@ final class Operations
         $map = [
             'pending' => __('در انتظار', 'woo-quick-price-editor'),
             'running' => __('در حال اجرا', 'woo-quick-price-editor'),
+            'paused' => __('متوقف‌شده', 'woo-quick-price-editor'),
             'paused' => __('متوقف/موقت', 'woo-quick-price-editor'),
             'completed' => __('تکمیل‌شده', 'woo-quick-price-editor'),
             'partial' => __('تکمیل نسبی', 'woo-quick-price-editor'),
@@ -1153,6 +1481,7 @@ final class Operations
     {
         $map = [
             'pending' => __('در انتظار', 'woo-quick-price-editor'),
+            'applying' => __('در حال اعمال', 'woo-quick-price-editor'),
             'applied' => __('اعمال‌شده', 'woo-quick-price-editor'),
             'restored' => __('بازگردانده‌شده', 'woo-quick-price-editor'),
             'skipped' => __('ردشده', 'woo-quick-price-editor'),

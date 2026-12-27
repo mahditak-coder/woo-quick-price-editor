@@ -243,7 +243,13 @@ final class Admin_Import
         echo '<div class="wcqpe-table-wrap"><table class="widefat striped wcqpe-table"><thead><tr>';
         echo '<th>' . esc_html__('محصول / تنوع', 'woo-quick-price-editor') . '</th><th>' . esc_html__('فیلد', 'woo-quick-price-editor') . '</th><th>' . esc_html__('قبل', 'woo-quick-price-editor') . '</th><th>' . esc_html__('بعد', 'woo-quick-price-editor') . '</th><th>' . esc_html__('وضعیت', 'woo-quick-price-editor') . '</th><th>' . esc_html__('پیام', 'woo-quick-price-editor') . '</th>';
         echo '</tr></thead><tbody>';
-        foreach (array_slice($items, 0, 1000) as $item) {
+        $totalItems = count($items);
+        $perPage = 200;
+        $previewPage = isset($_GET['ppage']) ? max(1, (int) $_GET['ppage']) : 1;
+        $previewPages = max(1, (int) ceil($totalItems / $perPage));
+        $previewPage = min($previewPage, $previewPages);
+        $offset = ($previewPage - 1) * $perPage;
+        foreach (array_slice($items, $offset, $perPage) as $item) {
             if (!is_array($item)) {
                 continue;
             }
@@ -262,8 +268,18 @@ final class Admin_Import
             echo '</tr>';
         }
         echo '</tbody></table></div>';
-        if (count($items) > 1000) {
-            echo '<p class="wcqpe-muted">' . esc_html__('در این جدول ۱٬۰۰۰ مورد اول نمایش داده شد؛ همه موارد در گزارش عملیات دیده می‌شوند.', 'woo-quick-price-editor') . '</p>';
+        if ($previewPages > 1) {
+            echo '<p class="wcqpe-muted">' . esc_html(Admin::faDigits(sprintf(
+                /* translators: 1: first row on page, 2: last row on page, 3: total rows. */
+                __('نمایش %1$d تا %2$d از %3$d مورد؛ برای دیدن بقیه صفحه‌ها را ورق بزنید (همه موارد در پیش‌نمایش و عملیات لحاظ می‌شوند).', 'woo-quick-price-editor'),
+                $offset + 1,
+                min($offset + $perPage, $totalItems),
+                $totalItems
+            ))) . '</p>';
+            Admin::renderPagination($previewPage, $previewPages, $totalItems, [
+                'page' => 'wcqpe-import',
+                'preview' => '1',
+            ], 'ppage');
         }
         if ($counts['pending'] > 0) {
             echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="wcqpe-apply-form">';
@@ -291,7 +307,7 @@ final class Admin_Import
         header('Content-Disposition: attachment; filename="' . str_replace('"', '', $filename) . '"');
         header('X-Content-Type-Options: nosniff');
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV body is escaped by Csv::safeCell and sent as a file attachment.
-        echo $csv;
+        echo "\xEF\xBB\xBF" . $csv;
         exit;
     }
 }

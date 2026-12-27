@@ -1,6 +1,6 @@
 {
     "name": "mahditak-coder/woo-quick-price-editor-development",
-    "description": "Development dependencies and quality tooling for WooCommerce Quick Price Editor (not part of the runtime plugin package).",
+    "description": "Development dependencies and quality tooling for Quick Price Editor for WooCommerce (not part of the runtime plugin package).",
     "type": "project",
     "license": "GPL-2.0-or-later",
     "require-dev": {

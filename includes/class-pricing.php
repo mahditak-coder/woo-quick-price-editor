@@ -59,6 +59,9 @@ final class Pricing
         if ($isPercent && $amount > self::MAX_PERCENT) {
             return ['ok' => false, 'error' => __('درصد واردشده بیش از حد مجاز است.', 'woo-quick-price-editor')];
         }
+        if ($mode === 'percent_decrease' && $amount >= 100) {
+            return ['ok' => false, 'error' => __('درصد کاهش باید کمتر از ۱۰۰ باشد.', 'woo-quick-price-editor')];
+        }
         if (!$isPercent && $amount > self::MAX_AMOUNT) {
             return ['ok' => false, 'error' => __('مبلغ واردشده بیش از حد مجاز است.', 'woo-quick-price-editor')];
         }
@@ -236,6 +239,8 @@ final class Pricing
             return ['ok' => false, 'error' => __('برای این نوع عملیات، قیمت فعلی محصول باید ثبت شده باشد.', 'woo-quick-price-editor')];
         }
         $baseNumber = (float) $base;
+        $isDecrease = in_array($mode, ['percent_decrease', 'fixed_decrease'], true);
+        $isIncrease = in_array($mode, ['percent_increase', 'fixed_increase'], true);
         $computed = match ($mode) {
             'percent_increase' => $baseNumber * (1 + ($amount / 100)),
             'percent_decrease' => $baseNumber * (1 - ($amount / 100)),
@@ -243,11 +248,10 @@ final class Pricing
             'fixed_decrease' => $baseNumber - $amount,
             default => $baseNumber,
         };
-        $clamped = false;
-        if ($computed < 0) {
-            $computed = 0.0;
-            $clamped = true;
+        if ($isDecrease && $baseNumber > 0 && $computed <= 0) {
+            return ['ok' => false, 'error' => __('نتیجه کاهش صفر یا منفی می‌شود؛ مقدار کاهش را کم‌تر کنید.', 'woo-quick-price-editor')];
         }
+        $beforeRounding = $computed;
         $computed = self::applyRounding($computed, $rounding);
         if (!is_finite($computed) || $computed > self::MAX_AMOUNT * 100) {
             return ['ok' => false, 'error' => __('نتیجه محاسبه قیمت معتبر نیست.', 'woo-quick-price-editor')];
@@ -256,12 +260,54 @@ final class Pricing
         if ($newValue === '') {
             return ['ok' => false, 'error' => __('نتیجه محاسبه قیمت معتبر نیست.', 'woo-quick-price-editor')];
         }
+        $newNumber = (float) $newValue;
+        if ($isDecrease && $baseNumber > 0 && $beforeRounding < $baseNumber) {
+            if ($newNumber <= 0.0) {
+                return ['ok' => false, 'error' => __('نتیجه کاهش صفر می‌شود؛ مقدار کاهش را تغییر دهید.', 'woo-quick-price-editor')];
+            }
+            if ($newNumber >= $baseNumber) {
+                return ['ok' => false, 'error' => __('رند کردن، قیمت را به مقدار قبل یا بیشتر برمی‌گرداند؛ روش رند کردن را تغییر دهید.', 'woo-quick-price-editor')];
+            }
+        }
+        if ($isIncrease && $beforeRounding > $baseNumber && $newNumber <= $baseNumber) {
+            return ['ok' => false, 'error' => __('رند کردن، قیمت را به مقدار قبل یا کمتر برمی‌گرداند؛ روش رند کردن را تغییر دهید.', 'woo-quick-price-editor')];
+        }
         return [
             'ok' => true,
             'value' => $newValue,
             'changed' => !self::sameValue($base, $newValue, $decimals),
-            'clamped' => $clamped,
+            'clamped' => false,
         ];
+    }
+
+    /**
+     * Percentage decrease between two prices (0 when not a decrease).
+     *
+     * @param mixed $from
+     * @param mixed $to
+     */
+    public static function decreasePercent($from, $to, int $decimals = 2): float
+    {
+        $start = self::normalizePrice($from, $decimals);
+        $end = self::normalizePrice($to, $decimals);
+        if ($start === '' || $end === '' || (float) $start <= 0 || (float) $end >= (float) $start) {
+            return 0.0;
+        }
+        return (((float) $start - (float) $end) / (float) $start) * 100;
+    }
+
+    /**
+     * True when the effective price decrease exceeds the configured cap.
+     *
+     * @param mixed $from
+     * @param mixed $to
+     */
+    public static function exceedsDecreaseCap($from, $to, ?float $cap, int $decimals = 2): bool
+    {
+        if ($cap === null || $cap <= 0) {
+            return false;
+        }
+        return self::decreasePercent($from, $to, $decimals) > $cap + 0.0001;
     }
 
     /**
@@ -287,8 +333,14 @@ final class Pricing
         $to = (string) $result['value'];
         if ($field === 'sale_price') {
             $regular = self::normalizePrice($snapshot['regular_price'] ?? '', $decimals);
-            if ($to !== '' && $regular !== '' && (float) $regular > 0 && (float) $to > 0 && (float) $to >= (float) $regular) {
+            if ($to !== '' && $regular !== '' && (float) $to >= (float) $regular) {
                 return ['ok' => false, 'error' => __('قیمت فروش باید کمتر از قیمت عادی باشد.', 'woo-quick-price-editor')];
+            }
+        }
+        if ($field === 'regular_price') {
+            $sale = self::normalizePrice($snapshot['sale_price'] ?? '', $decimals);
+            if ($to !== '' && $sale !== '' && (float) $sale >= (float) $to) {
+                return ['ok' => false, 'error' => __('قیمت فروش فعلی از قیمت عادی جدید کمتر نیست؛ ابتدا قیمت فروش را اصلاح یا حذف کنید.', 'woo-quick-price-editor')];
             }
         }
         return [

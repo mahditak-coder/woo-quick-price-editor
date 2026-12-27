@@ -139,7 +139,7 @@ final class Admin_Dashboard
         Admin::nonceField('wcqpe_save_settings');
         echo '<p><label><input type="checkbox" name="delete_data_on_uninstall" value="1"' . checked($delete, 'yes', false) . '> ' . esc_html__('در صورت حذف افزونه (Uninstall)، جدول‌ها و تنظیمات همین افزونه (wcqpe_*) پاک شوند (پیش‌فرض: حفظ داده).', 'woo-quick-price-editor') . '</label></p>';
         echo '<p><label class="wcqpe-confirm-line"><input type="checkbox" name="confirm_delete" value="1"> ' . esc_html__('تأیید می‌کنم با فعال‌کردن این گزینه، داده‌های افزونه در Uninstall حذف می‌شود.', 'woo-quick-price-editor') . '</label></p>';
-        echo '<p><label for="wcqpe-max-percent"><strong>' . esc_html__('سقف درصد کاهش برای نقش‌های غیرمدیر (۰ = بدون سقف)', 'woo-quick-price-editor') . '</strong></label><br>';
+        echo '<p><label for="wcqpe-max-percent"><strong>' . esc_html__('سقف درصد کاهش قیمت برای نقش‌های غیرمدیر (روی نتیجه نهایی همه روش‌ها؛ ۰ = بدون سقف)', 'woo-quick-price-editor') . '</strong></label><br>';
         echo '<input id="wcqpe-max-percent" name="max_percent_decrease" type="number" min="0" max="100" step="0.01" value="' . esc_attr($maxPercent) . '" class="small-text" dir="ltr"></p>';
         echo '<p><label for="wcqpe-retention"><strong>' . esc_html__('مدت نگه‌داری رخدادها و عملیات پایان‌یافته (روز؛ ۰ = همیشه)', 'woo-quick-price-editor') . '</strong></label><br>';
         echo '<input id="wcqpe-retention" name="retention_days" type="number" min="0" max="3650" step="1" value="' . esc_attr($retention) . '" class="small-text" dir="ltr"></p>';

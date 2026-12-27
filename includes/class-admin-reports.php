@@ -25,6 +25,7 @@ final class Admin_Reports
     {
         add_action('admin_post_wcqpe_export_operations', [self::class, 'handleExport']);
         add_action('admin_post_wcqpe_restore_operation', [self::class, 'handleRestoreOperation']);
+        add_action('admin_post_wcqpe_operation_control', [self::class, 'handleOperationControl']);
         add_action('wp_ajax_wcqpe_operation_status', [self::class, 'ajaxOperationStatus']);
     }
 
@@ -69,10 +70,48 @@ final class Admin_Reports
         $message = __('پیش‌نمایش بازگردانی این عملیات آماده شد؛ آن را در صفحه تاریخچه بررسی و سپس تأیید کنید. هنوز هیچ قیمتی تغییر نکرده است.', 'woo-quick-price-editor');
         if (count($historyIds) >= History::MAX_RESTORE_ROWS) {
             /* translators: %d: maximum restore rows. */
-            $message .= ' ' . sprintf(__('توجه: فقط %d ردیف آخر این عملیات در این پیش‌نمایش بررسی شد.', 'woo-quick-price-editor'), History::MAX_RESTORE_ROWS);
+            $message .= ' ' . sprintf(__('توجه: در این پیش‌نمایش فقط %d ردیف آخر این عملیات (که هنوز بازگردانی نشده‌اند) بررسی شد؛ پس از تأیید، دوباره دکمه بازگردانی را بزنید تا ردیف‌های قبلی بررسی شوند.', 'woo-quick-price-editor'), History::MAX_RESTORE_ROWS);
         }
         Admin::flash(count($historyIds) >= History::MAX_RESTORE_ROWS ? 'warning' : 'success', $message);
         Admin::redirect('wcqpe-history', ['restore' => '1']);
+    }
+
+    /**
+     * Pauses, resumes or cancels an active operation.
+     */
+    public static function handleOperationControl(): void
+    {
+        Admin::guardPost(Admin::CAP_PRICING, 'wcqpe_operation_control');
+        $operationId = max(0, (int) Admin::scalarInput($_POST, 'operation_id'));
+        $control = sanitize_key(Admin::scalarInput($_POST, 'control'));
+        $redirect = ['operation_id' => $operationId];
+        if ($operationId <= 0 || !Operations::get($operationId)) {
+            Admin::flash('error', __('عملیات انتخابی پیدا نشد.', 'woo-quick-price-editor'));
+            Admin::redirect('wcqpe-reports');
+        }
+        $done = false;
+        if ($control === 'pause') {
+            $done = Operations::pause($operationId);
+        } elseif ($control === 'resume') {
+            $done = Operations::resume($operationId);
+        } elseif ($control === 'cancel') {
+            if (empty($_POST['confirm_cancel_op'])) {
+                Admin::flash('error', __('برای لغو عملیات باید کادر تأیید صریح را علامت بزنید.', 'woo-quick-price-editor'));
+                Admin::redirect('wcqpe-reports', $redirect);
+            }
+            $done = Operations::cancel($operationId);
+        }
+        if (!$done) {
+            Admin::flash('warning', __('این تغییر وضعیت در حال حاضر برای عملیات انتخابی ممکن نیست.', 'woo-quick-price-editor'));
+            Admin::redirect('wcqpe-reports', $redirect);
+        }
+        $labels = [
+            'pause' => __('عملیات به‌طور موقت متوقف شد؛ برای ادامه دکمه «ادامه» را بزنید.', 'woo-quick-price-editor'),
+            'resume' => __('عملیات از سر گرفته شد و در پس‌زمینه ادامه می‌یابد.', 'woo-quick-price-editor'),
+            'cancel' => __('عملیات لغو شد؛ موارد اعمال‌نشده دیگر اجرا نمی‌شوند.', 'woo-quick-price-editor'),
+        ];
+        Admin::flash('success', $labels[$control] ?? __('وضعیت عملیات تغییر کرد.', 'woo-quick-price-editor'));
+        Admin::redirect('wcqpe-reports', $redirect);
     }
 
     public static function handleExport(): void
@@ -514,6 +553,39 @@ final class Admin_Reports
         if ($isActive) {
             echo '<p class="wcqpe-muted" data-wcqpe-operation-poll="1">' . esc_html__('این عملیات در پس‌زمینه و به‌صورت دسته‌ای اجرا می‌شود و وضعیت آن در همین صفحه به‌روزرسانی می‌شود. اگر اجرای قبلی قطع شود، زمان‌بند وردپرس آن را از همان‌جا ادامه می‌دهد و صفحه کند نمی‌شود.', 'woo-quick-price-editor') . '</p>';
         }
+        if ($isActive && current_user_can(Admin::CAP_PRICING)) {
+            echo '<div class="wcqpe-operation-controls">';
+            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="wcqpe-inline-form">';
+            echo '<input type="hidden" name="action" value="wcqpe_operation_control">';
+            echo '<input type="hidden" name="operation_id" value="' . esc_attr((string) $operationId) . '">';
+            Admin::nonceField('wcqpe_operation_control');
+            echo '<button class="button" type="submit" name="control" value="pause">' . esc_html__('توقف موقت', 'woo-quick-price-editor') . '</button>';
+            echo '</form> ';
+            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="wcqpe-inline-form wcqpe-apply-form">';
+            echo '<input type="hidden" name="action" value="wcqpe_operation_control">';
+            echo '<input type="hidden" name="operation_id" value="' . esc_attr((string) $operationId) . '">';
+            Admin::nonceField('wcqpe_operation_control');
+            echo '<label class="wcqpe-confirm-line"><input type="checkbox" name="confirm_cancel_op" value="1" required> ' . esc_html__('تأیید می‌کنم موارد اعمال‌نشده این عملیات دیگر اجرا نشوند.', 'woo-quick-price-editor') . '</label> ';
+            echo '<button class="button button-link-delete" type="submit" name="control" value="cancel" data-confirm="' . esc_attr__('این عملیات لغو شود؟ موارد اعمال‌نشده دیگر اجرا نمی‌شوند.', 'woo-quick-price-editor') . '">' . esc_html__('لغو عملیات', 'woo-quick-price-editor') . '</button>';
+            echo '</form>';
+            echo '</div>';
+        } elseif ($status === 'paused' && current_user_can(Admin::CAP_PRICING)) {
+            echo '<div class="wcqpe-operation-controls">';
+            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="wcqpe-inline-form">';
+            echo '<input type="hidden" name="action" value="wcqpe_operation_control">';
+            echo '<input type="hidden" name="operation_id" value="' . esc_attr((string) $operationId) . '">';
+            Admin::nonceField('wcqpe_operation_control');
+            echo '<button class="button button-primary" type="submit" name="control" value="resume">' . esc_html__('ادامه عملیات', 'woo-quick-price-editor') . '</button>';
+            echo '</form> ';
+            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="wcqpe-inline-form wcqpe-apply-form">';
+            echo '<input type="hidden" name="action" value="wcqpe_operation_control">';
+            echo '<input type="hidden" name="operation_id" value="' . esc_attr((string) $operationId) . '">';
+            Admin::nonceField('wcqpe_operation_control');
+            echo '<label class="wcqpe-confirm-line"><input type="checkbox" name="confirm_cancel_op" value="1" required> ' . esc_html__('تأیید می‌کنم موارد اعمال‌نشده این عملیات دیگر اجرا نشوند.', 'woo-quick-price-editor') . '</label> ';
+            echo '<button class="button button-link-delete" type="submit" name="control" value="cancel" data-confirm="' . esc_attr__('این عملیات لغو شود؟ موارد اعمال‌نشده دیگر اجرا نمی‌شوند.', 'woo-quick-price-editor') . '">' . esc_html__('لغو عملیات', 'woo-quick-price-editor') . '</button>';
+            echo '</form>';
+            echo '</div>';
+        }
         if (current_user_can(Admin::CAP_RESTORE)
             && !$isActive
             && in_array((string) $operation->type, Operations::TYPES, true)
@@ -597,7 +669,7 @@ final class Admin_Reports
         header('Content-Disposition: attachment; filename="' . str_replace('"', '', $filename) . '"');
         header('X-Content-Type-Options: nosniff');
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV body is escaped by Csv::safeCell and sent as a file attachment.
-        echo $csv;
+        echo "\xEF\xBB\xBF" . $csv;
         exit;
     }
 }

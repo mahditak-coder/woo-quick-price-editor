@@ -39,7 +39,9 @@ final class Plugin
         }
 
         Hooks::register();
-        if (self::asAvailable()) {
+        // Action Scheduler must be initialized before scheduling recurring actions.
+        add_action('action_scheduler_init', [Install::class, 'ensureRecurringScheduled']);
+        if (function_exists('did_action') && did_action('action_scheduler_init')) {
             Install::ensureRecurringScheduled();
         }
 

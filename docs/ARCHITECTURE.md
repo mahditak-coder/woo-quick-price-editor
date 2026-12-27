@@ -1,4 +1,4 @@
-# Architecture — WooCommerce Quick Price Editor
+# Architecture — Quick Price Editor for WooCommerce
 
 ## Scope
 

@@ -1,4 +1,4 @@
-# Testing — WooCommerce Quick Price Editor
+# Testing — Quick Price Editor for WooCommerce
 
 ## Unit tests (no WordPress needed)
 

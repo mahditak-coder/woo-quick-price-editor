@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
 
 final class Import
 {
-    public const MAX_ROWS = 5000;
+    public const MAX_ROWS = 10000;
     public const MAX_BYTES = 2097152;
     public const COLUMNS = ['product_id', 'variation_id', 'sku', 'regular_price', 'sale_price'];
 
