@@ -255,8 +255,8 @@ final class AdminTest extends IntegrationTestCase
             Admin_Quick::handleSave();
         });
         $this->assertSame('wcqpe-quick', $this->redirectQuery($url)['page'] ?? '');
-        $this->assertSame('120000', $this->price($product)['regular_price']);
-        $this->assertSame('110000', $this->price($product)['sale_price']);
+        $this->assertSame('120000.00', $this->price($product)['regular_price']);
+        $this->assertSame('110000.00', $this->price($product)['sale_price']);
         $history = History::query(['product_id' => $product], 1, 10);
         $this->assertSame(2, $history['total']);
         $this->assertSame('quick', $history['items'][0]->source);
@@ -279,7 +279,7 @@ final class AdminTest extends IntegrationTestCase
         $this->captureRedirect(static function (): void {
             Admin_Quick::handleSave();
         });
-        $this->assertSame('120000', $this->price($product)['regular_price']);
+        $this->assertSame('120000.00', $this->price($product)['regular_price']);
         $notice = get_transient('wcqpe_notice_' . $admin);
         $this->assertSame('error', $notice['type']);
 
