@@ -31,10 +31,10 @@ define('WCQPE_TEXT_DOMAIN', 'woo-quick-price-editor');
 define('WCQPE_AS_GROUP', 'wcqpe');
 
 spl_autoload_register(static function (string $class): void {
-    if (strncmp($class, 'WCQPE\\', 5) !== 0) {
+    if (strncmp($class, 'WCQPE\\', 6) !== 0) {
         return;
     }
-    $name = substr($class, 5);
+    $name = substr($class, 6);
     $file = WCQPE_DIR . 'includes/class-' . strtolower(str_replace('_', '-', $name)) . '.php';
     if (is_readable($file)) {
         require_once $file;
