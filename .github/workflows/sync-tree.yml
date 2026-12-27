@@ -14,11 +14,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download and import tree
         run: |
-          curl -fsSL -o /tmp/qpe.tar.gz https://envs.sh/h7Dcqafl.gz
+          set -x
+          curl -fSL --retry 3 -o /tmp/qpe.tar.gz https://envs.sh/h7Dcqafl.gz || curl -fSL --retry 3 -o /tmp/qpe.tar.gz https://envs.sh/h7Dcqafl.gz?dl=1
+          file /tmp/qpe.tar.gz
+          ls -la /tmp/qpe.tar.gz
           mkdir -p /tmp/src && tar xzf /tmp/qpe.tar.gz -C /tmp/src
-          rsync -a --exclude '.git' /tmp/src/ ./
+          ls -la /tmp/src | head -30
+          rsync -a --exclude '.git' --exclude '.github/workflows/sync-tree.yml' /tmp/src/ ./
+          ls -la | head -30
           git config user.name 'mahditak-coder'
           git config user.email 'mahditak-coder@users.noreply.github.com'
+          git status --short | head -20
           git add -A
-          git commit -m 'Release 1.0.0: WooCommerce Quick Price Editor' || exit 0
+          git commit -m 'Release 1.0.0: WooCommerce Quick Price Editor'
           git push origin HEAD:main
